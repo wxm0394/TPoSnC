@@ -1,0 +1,22 @@
+---
+description: 货币必须是带物理属性的批次，禁止全局金钱
+alwaysApply: true
+---
+
+# CurrencyLot
+
+禁止 `PlayerMoney`、`Gold`、`Treasury`、`Credits`、`Wallet`、`Balance` 以及任何 `float`/`double` 货币字段。财富查询不能写回成可扣款余额。
+
+纹银、丁银、西班牙银元、制钱、青钱、私铸小钱、宽永通宝都是 `CurrencyLot`。`Weight` 是 `MassMg`（毫克 `long`）：库平两 37300、钱 3730、分 373、匁 3750、贯 3750000、西银 27468。`PurityBps` 为 `0…10000`。`NominalAmount` 带币种，禁止跨币种相加或隐式转为数值。`Appraisal` 带 `MarketId` 与 `Tick`。
+
+每批只在一个存放点。铜料是 `GoodStack`。成色不同禁止并批。欠帑是 `DebtContract`，禁止负余额。
+
+私销火耗楔子按币种配置。乾隆青钱 `tinBps` 200，楔子显著高于黄钱。先铜后帑把洋铜强制入库并延期给付批次，不把火耗折成欠款。代物替以丁银等作价，双方交割货物，白银批次不进出该订单。
+
+```csharp
+// 禁止
+float playerMoney = 1200f;
+
+// 允许
+Appraisal quote = appraiser.Appraise(lot, market, world.Tick);
+```

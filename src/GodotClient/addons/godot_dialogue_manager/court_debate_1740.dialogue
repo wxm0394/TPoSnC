@@ -1,0 +1,12 @@
+~ start
+康熙御前: 朝臣议奏：“金银乃天地不穴之产，用之有尽；铜钱乃万民流转之用，铸之无穷。”今江浙银贵钱贱，私销盗铸屡禁不止，当施何策？
+- 代上慕天颜《开海裕财疏》：主张开海采铜，裕国裕民 [submit_memorial:mu_tianyan_kaihai_yucai_shu] => mu_tianyan
+- 代上钱秉镫《银钱相权折衷策》：主张银钱相权，两折其衷 [submit_memorial:qian_bingdian_yinshou_xiangzhong_ce] => qian_bingdian
+
+~ mu_tianyan
+慕天颜: 臣闻海者，东南之大利也。今海禁既弛，商舶云集，洋铜源源而来，铜价平则钱法立，国用自裕！
+=> END
+
+~ qian_bingdian
+钱秉镫: 夫银钱相权，古之道也。今银贵钱贱，非钱轻也，银重也。宜以铜充币，以银定值，两相权而济！
+=> END

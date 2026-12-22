@@ -1,0 +1,47 @@
+{
+  "system": "silver-copper-goods",
+  "goods": [
+    {
+      "id": "raw_silk",
+      "name": "生丝",
+      "category": "textile",
+      "notes": "中国生丝，长崎贸易主要出口品。"
+    },
+    {
+      "id": "copper_ingot",
+      "name": "棹铜",
+      "category": "metal",
+      "notes": "日本棹铜，先铜后帑政策下强制出口。"
+    },
+    {
+      "id": "sea_cucumber",
+      "name": "海参",
+      "category": "seafood",
+      "notes": "日本海参，对华贸易商品。"
+    },
+    {
+      "id": "rice",
+      "name": "大米",
+      "category": "grain",
+      "notes": "粮食，用于航海口粮与在港损耗。"
+    },
+    {
+      "id": "provisions",
+      "name": "口粮",
+      "category": "consumable",
+      "notes": "航海口粮，日刻第7步消耗。"
+    },
+    {
+      "id": "lead",
+      "name": "铅",
+      "category": "metal",
+      "notes": "铅，用于熔炼配方。"
+    },
+    {
+      "id": "live_pigs",
+      "name": "活猪",
+      "category": "livestock",
+      "notes": "活猪，长崎贸易商品。"
+    }
+  ]
+}

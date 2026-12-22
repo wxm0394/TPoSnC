@@ -1,0 +1,42 @@
+{
+  "system": "silver-copper-ports",
+  "ports": [
+    {
+      "id": "ningbo_zhapu",
+      "name": "宁波/乍浦",
+      "country": "qing",
+      "notes": "大清浙海关口岸，先铜后帑政策执行地。"
+    },
+    {
+      "id": "nagasaki",
+      "name": "长崎",
+      "country": "japan",
+      "requiresShinpai": true,
+      "notes": "日本唯一对华开放口岸，入港需信牌。"
+    },
+    {
+      "id": "manila",
+      "name": "马尼拉",
+      "country": "spain",
+      "notes": "西班牙银元来源地。"
+    },
+    {
+      "id": "canton_macau",
+      "name": "广州/澳门",
+      "country": "qing",
+      "notes": "大清粤海关口岸，澳门葡萄牙租界，南洋贸易枢纽。"
+    },
+    {
+      "id": "kyakhta",
+      "name": "恰克图",
+      "country": "qing",
+      "notes": "中俄恰克图界约贸易点，茶马互市，银铜北上。"
+    },
+    {
+      "id": "ryukyu_annam",
+      "name": "琉球/安南",
+      "country": "ryukyu",
+      "notes": "琉球进贡贸易与安南（越南）贸易节点，铜钱外流通道。"
+    }
+  ]
+}

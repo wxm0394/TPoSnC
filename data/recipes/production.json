@@ -1,0 +1,95 @@
+{
+  "system": "silver-copper-production",
+  "recipes": [
+    {
+      "id": "besshi_ashio_copper",
+      "name": "别子/足尾铜山产出",
+      "kind": "exogenous_copper_inflow",
+      "portId": "nagasaki",
+      "periodDays": 30,
+      "copperInflowMg": 5000,
+      "notes": "日本别子/足尾铜山每月产出，作为外生铜源注入长崎。"
+    },
+    {
+      "id": "yunnan_copper",
+      "name": "滇铜产出",
+      "kind": "exogenous_copper_inflow",
+      "portId": "ningbo_zhapu",
+      "periodDays": 30,
+      "copperInflowMg": 3000,
+      "notes": "云南滇铜经陆路运抵宁波，作为外生铜源注入。"
+    },
+    {
+      "id": "manila_silver",
+      "name": "马尼拉美洲白银流入",
+      "kind": "exogenous_silver_inflow",
+      "portId": "manila",
+      "periodDays": 30,
+      "silverInflowMg": 4000,
+      "notes": "马尼拉大帆船美洲白银流入，作为外生银源注入。"
+    },
+    {
+      "id": "civilian_copper_consumption",
+      "name": "民间铜器消耗",
+      "kind": "copper_consumption_sink",
+      "portId": "ningbo_zhapu",
+      "periodDays": 30,
+      "copperSinkMg": 2000,
+      "notes": "民间铜器（铜锅、铜镜）消耗，作为铜汇永久离开流通。"
+    },
+    {
+      "id": "landlord_silver_hoarding",
+      "name": "民间地主白银窖藏",
+      "kind": "silver_hoarding_sink",
+      "portId": "ningbo_zhapu",
+      "periodDays": 30,
+      "silverSinkMg": 1500,
+      "notes": "战乱/紧缩期民间地主白银窖藏，作为银汇永久离开流通。"
+    },
+    {
+      "id": "canton_copper_inflow",
+      "name": "广州/澳门铜钱进口",
+      "kind": "exogenous_copper_inflow",
+      "portId": "canton_macau",
+      "periodDays": 30,
+      "copperInflowMg": 2000,
+      "notes": "广州/澳门经南洋贸易进口铜钱，作为外生铜源注入。"
+    },
+    {
+      "id": "canton_silver_inflow",
+      "name": "广州/澳门白银流入",
+      "kind": "exogenous_silver_inflow",
+      "portId": "canton_macau",
+      "periodDays": 30,
+      "silverInflowMg": 3000,
+      "notes": "广州/澳门南洋贸易白银流入，作为外生银源注入。"
+    },
+    {
+      "id": "kyakhta_silver_inflow",
+      "name": "恰克图俄国白银流入",
+      "kind": "exogenous_silver_inflow",
+      "portId": "kyakhta",
+      "periodDays": 30,
+      "silverInflowMg": 2500,
+      "notes": "恰克图茶马互市俄国白银流入，作为外生银源注入。"
+    },
+    {
+      "id": "ryukyu_copper_outflow",
+      "name": "琉球/安南铜钱外流",
+      "kind": "copper_consumption_sink",
+      "portId": "ryukyu_annam",
+      "periodDays": 30,
+      "copperSinkMg": 1500,
+      "notes": "琉球进贡与安南贸易导致铜钱外流，作为铜汇永久离开流通。"
+    },
+    {
+      "id": "canton_copper_consumption",
+      "name": "广州/澳门民间铜器消耗",
+      "kind": "copper_consumption_sink",
+      "portId": "canton_macau",
+      "periodDays": 30,
+      "copperSinkMg": 1000,
+      "notes": "广州/澳门民间铜器消耗，作为铜汇永久离开流通。"
+    }
+  ]
+}

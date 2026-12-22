@@ -1,0 +1,253 @@
+{
+  "system": "silver-copper-historical-events",
+  "events": [
+    {
+      "id": "revolt_of_three_feudatories",
+      "name": "三藩之乱",
+      "year": 1673,
+      "month": 12,
+      "durationMonths": 8,
+      "kind": "copper_shortage",
+      "severity": 0.6,
+      "affectedPorts": ["ningbo_zhapu", "canton_macau"],
+      "copperInflowMultiplier": 0.3,
+      "silverInflowMultiplier": 0.5,
+      "copperConsumptionMultiplier": 1.8,
+      "silverHoardingMultiplier": 2.0,
+      "notes": "1673-1674年三藩之乱，东南沿海铜路阻断，白银窖藏加剧。",
+      "policyMutations": []
+    },
+    {
+      "id": "sea_ban_relaxation",
+      "name": "弛海禁",
+      "year": 1684,
+      "month": 1,
+      "durationMonths": 24,
+      "kind": "trade_expansion",
+      "severity": 0.4,
+      "affectedPorts": ["ningbo_zhapu", "canton_macau", "manila"],
+      "copperInflowMultiplier": 1.5,
+      "silverInflowMultiplier": 1.8,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 0.7,
+      "notes": "1684年清廷弛海禁，设四大海关（粤闽浙江），海外贸易激增。",
+      "policyMutations": [
+        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 10000 },
+        { "targetProperty": "JiangnanTradeFrictionBps", "operation": "add", "value": -200 }
+      ]
+    },
+    {
+      "id": "japan_ship_limit_1688",
+      "name": "日本限船令",
+      "year": 1688,
+      "month": 6,
+      "durationMonths": 120,
+      "kind": "trade_restriction",
+      "severity": 0.5,
+      "affectedPorts": ["nagasaki"],
+      "copperInflowMultiplier": 0.7,
+      "silverInflowMultiplier": 0.8,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 1.2,
+      "notes": "1688年江户幕府限制长崎入港船只至70艘/年（新版印判），铜进口受限。",
+      "policyMutations": [
+        { "targetProperty": "AnnualShinpaiQuota", "operation": "set", "value": 70 },
+        { "targetProperty": "NagasakiCopperExportCapMg", "operation": "set", "value": 500000000 }
+      ]
+    },
+    {
+      "id": "yunnan_copper_mine_opening",
+      "name": "滇铜开矿",
+      "year": 1686,
+      "month": 6,
+      "durationMonths": 36,
+      "kind": "copper_boom",
+      "severity": 0.5,
+      "affectedPorts": ["ningbo_zhapu"],
+      "copperInflowMultiplier": 2.0,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.2,
+      "silverHoardingMultiplier": 1.0,
+      "notes": "1686年大规模开发云南铜矿，滇铜经长江运抵宁波，铜钱铸造激增。",
+      "policyMutations": []
+    },
+    {
+      "id": "genroku_recoinage",
+      "name": "元禄改铸",
+      "year": 1695,
+      "month": 10,
+      "durationMonths": 12,
+      "kind": "currency_reform",
+      "severity": 0.7,
+      "affectedPorts": ["nagasaki"],
+      "copperInflowMultiplier": 1.0,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 1.0,
+      "notes": "1695年元禄改铸，寛永通宝银含量降至64%，铜钱品位下调，日本白银流出加速。",
+      "policyMutations": [
+        { "targetProperty": "KanEiSilverPurityBpsOverride", "operation": "set", "value": 6400 }
+      ]
+    },
+    {
+      "id": "copper_coin_restoration_1702",
+      "name": "制钱恢复",
+      "year": 1702,
+      "month": 3,
+      "durationMonths": 6,
+      "kind": "currency_reform",
+      "severity": 0.4,
+      "affectedPorts": ["ningbo_zhapu", "canton_macau"],
+      "copperInflowMultiplier": 1.2,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 0.9,
+      "silverHoardingMultiplier": 0.9,
+      "notes": "1702年清廷恢复制钱重量至1.4钱（14g），私铸打击，铜价回落。",
+      "policyMutations": [
+        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 14000 },
+        { "targetProperty": "PrivateMeltWedgeBpsOverride", "operation": "set", "value": 800 },
+        { "targetProperty": "PrivateMintWedgeBpsOverride", "operation": "set", "value": 1000 }
+      ]
+    },
+    {
+      "id": "kyaktea_trade_route_opening",
+      "name": "恰克图开市",
+      "year": 1720,
+      "month": 3,
+      "durationMonths": 60,
+      "kind": "trade_expansion",
+      "severity": 0.4,
+      "affectedPorts": ["kyakhta", "ningbo_zhapu"],
+      "copperInflowMultiplier": 1.0,
+      "silverInflowMultiplier": 1.6,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 0.8,
+      "notes": "1720年中俄恰克图开市，茶叶换俄国白银，北方白银流入增加。",
+      "policyMutations": []
+    },
+    {
+      "id": "hoei_recoinage",
+      "name": "宝永四宝银",
+      "year": 1711,
+      "month": 4,
+      "durationMonths": 18,
+      "kind": "currency_reform",
+      "severity": 0.8,
+      "affectedPorts": ["nagasaki"],
+      "copperInflowMultiplier": 1.0,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 1.0,
+      "notes": "1711年宝永改铸，四宝银含量仅20%，铜钱品位80%，日铜大量外流换低品位银。",
+      "policyMutations": [
+        { "targetProperty": "HoeiSilverPurityBpsOverride", "operation": "set", "value": 2000 },
+        { "targetProperty": "HoeiCopperPurityBpsOverride", "operation": "set", "value": 8000 }
+      ]
+    },
+    {
+      "id": "copper_coin_crisis_1726",
+      "name": "铜钱危机",
+      "year": 1726,
+      "month": 9,
+      "durationMonths": 12,
+      "kind": "copper_shortage",
+      "severity": 0.7,
+      "affectedPorts": ["ningbo_zhapu", "canton_macau"],
+      "copperInflowMultiplier": 0.4,
+      "silverInflowMultiplier": 0.8,
+      "copperConsumptionMultiplier": 2.0,
+      "silverHoardingMultiplier": 1.5,
+      "notes": "1726年铜钱短缺，私铸泛滥，铜价暴涨，民间铜器消耗加剧。",
+      "policyMutations": [
+        { "targetProperty": "PrivateMeltWedgeBpsOverride", "operation": "set", "value": 500 },
+        { "targetProperty": "PrivateMintWedgeBpsOverride", "operation": "set", "value": 500 }
+      ]
+    },
+    {
+      "id": "kaichang_new_regulations",
+      "name": "海舶互市新例",
+      "year": 1715,
+      "month": 1,
+      "durationMonths": 240,
+      "kind": "trade_regulation",
+      "severity": 0.5,
+      "affectedPorts": ["canton_macau", "ningbo_zhapu", "manila"],
+      "copperInflowMultiplier": 1.1,
+      "silverInflowMultiplier": 1.2,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 0.9,
+      "notes": "1715年海舶互市新例，广州设行商垄断，规定铜进口须以海产品易货，限制白银外流。",
+      "policyMutations": [
+        { "targetProperty": "RequireSeafoodBarterForCopper", "operation": "set", "value": true },
+        { "targetProperty": "SilkExportTaxBps", "operation": "set", "value": 500 }
+      ]
+    },
+    {
+      "id": "ryukyu_tribute_disruption",
+      "name": "琉球贡道中断",
+      "year": 1729,
+      "month": 4,
+      "durationMonths": 18,
+      "kind": "copper_outflow",
+      "severity": 0.5,
+      "affectedPorts": ["ryukyu_annam", "canton_macau"],
+      "copperInflowMultiplier": 0.8,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.3,
+      "silverHoardingMultiplier": 1.2,
+      "notes": "1729年琉球贡道受扰，铜钱外流加剧，安南贸易受影响。",
+      "policyMutations": []
+    },
+    {
+      "id": "silver_inflow_decline_1730s",
+      "name": "白银流入衰减",
+      "year": 1730,
+      "month": 1,
+      "durationMonths": 48,
+      "kind": "silver_shortage",
+      "severity": 0.6,
+      "affectedPorts": ["manila", "canton_macau", "kyakhta"],
+      "copperInflowMultiplier": 1.0,
+      "silverInflowMultiplier": 0.5,
+      "copperConsumptionMultiplier": 1.1,
+      "silverHoardingMultiplier": 1.8,
+      "notes": "1730年代美洲白银流入衰减，马尼拉大帆船贸易萎缩，白银窖藏加剧。",
+      "policyMutations": []
+    },
+    {
+      "id": "qianlong_copper_tin_alloy",
+      "name": "乾隆青钱加锡",
+      "year": 1740,
+      "month": 6,
+      "durationMonths": 60,
+      "kind": "currency_reform",
+      "severity": 0.5,
+      "affectedPorts": ["ningbo_zhapu", "canton_macau"],
+      "copperInflowMultiplier": 1.0,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.0,
+      "silverHoardingMultiplier": 1.0,
+      "notes": "1740年乾隆青钱加锡2%，制钱重量维持1.4钱，私销熔毁楔度提高。",
+      "policyMutations": [
+        { "targetProperty": "QianlongTinBpsOverride", "operation": "set", "value": 2000 },
+        { "targetProperty": "QianlongPrivateMeltWedgeBpsOverride", "operation": "set", "value": 1200 }
+      ]
+    },
+    {
+      "id": "besshi_mine_decline",
+      "name": "别子铜山衰减",
+      "year": 1740,
+      "month": 6,
+      "durationMonths": 30,
+      "kind": "copper_shortage",
+      "severity": 0.5,
+      "affectedPorts": ["nagasaki"],
+      "copperInflowMultiplier": 0.5,
+      "silverInflowMultiplier": 1.0,
+      "copperConsumptionMultiplier": 1.4,
+      "silverHoardingMultiplier": 1.3,
+      "notes": "1740年日本别子铜山产量衰减，长崎铜进口减少，铜钱铸造受限。",
+      "policyMutations": []
+    }
+  ]
+}

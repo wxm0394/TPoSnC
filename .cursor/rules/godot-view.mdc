@@ -1,0 +1,14 @@
+---
+description: Godot 只做视图与输入，插件不得成为第二套账本
+alwaysApply: true
+---
+
+# Godot View
+
+`src/GodotClient/Bridge` 是客户端接触 `CoreSim` 的边界。唐馆配载、双 Y 轴折线、宏观流体地图都消费已裁剪的快照。图表上的远方点必须来自带 `Tick` 的情报。
+
+插件只表现和采集输入。对话的经济后果只能是命令。禁止在插件或对话变量里存放可花费金钱。
+
+预留：`addons/inventory-system/`、`addons/tau-plot/`、`addons/godot-statecharts/`、`addons/godot_dialogue_manager/`。
+
+先完成 `CoreSim` 与五十年无头测试，再创建 Godot 工程。订单簿在 CoreSim 内实现：货币订单托管 `CurrencyLot`；代物替只托管 `GoodStack`，币种仅作尺子。禁止 `float` 货币内核。先铜后帑由政策生成 `DebtContract`，对话与状态机不得记一笔欠款。

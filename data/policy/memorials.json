@@ -1,0 +1,55 @@
+{
+  "system": "silver-copper-memorials",
+  "memorials": [
+    {
+      "id": "zhang_juzheng_hushang_linong",
+      "name": "张居正·厚商利农疏",
+      "author": "张居正",
+      "year": 1572,
+      "ideologyEffect": -300,
+      "reputationEffect": 100,
+      "description": "主张商利即农利，开海通商以裕国用，减轻商税以广贸易。",
+      "content": "臣闻帝王之治，裕国裕民而已……今之议者，动曰重农抑商，而不知商之通有无、济民用，正农之所不能也……"
+    },
+    {
+      "id": "gao_gong_xushang_tongqian",
+      "name": "高拱·恤商通钱策",
+      "author": "高拱",
+      "year": 1567,
+      "ideologyEffect": -200,
+      "reputationEffect": 80,
+      "description": "主张恤商通钱，允许民间铸币，以铜充币源，缓解钱荒。",
+      "content": "夫钱币者，国之血脉也……今钱法不行，盗铸充斥，非恤商不能通，非通钱不能济……"
+    },
+    {
+      "id": "mu_tianyan_kaihai_yucai_shu",
+      "name": "慕天颜·开海裕财疏",
+      "author": "慕天颜",
+      "year": 1684,
+      "ideologyEffect": -350,
+      "reputationEffect": 120,
+      "description": "弛海禁之先声，主张开海通商，以海外贸易裕国用、广民生。",
+      "content": "臣闻海者，东南之大利也……今海禁既弛，商舶云集，白银铜料源源而来，国用自裕……"
+    },
+    {
+      "id": "qian_bingdian_yinshou_xiangzhong_ce",
+      "name": "钱秉镫·银钱相权折衷策",
+      "author": "钱秉镫",
+      "year": 1711,
+      "ideologyEffect": -150,
+      "reputationEffect": 90,
+      "description": "主张银钱相权，以铜充币、以银定值，折衷两端之弊。",
+      "content": "夫银钱相权，古之道也……今银贵钱贱，非钱轻也，银重也……宜以铜充币，以银定值，两相权而济……"
+    },
+    {
+      "id": "chen_hongmou_chusu_zhenzai_yiju",
+      "name": "陈宏谋·出粟赈灾义举",
+      "author": "陈宏谋",
+      "year": 1735,
+      "ideologyEffect": 100,
+      "reputationEffect": 150,
+      "description": "主张出粟赈灾，以义举济民，虽重农抑商之论，亦认商义可济。",
+      "content": "臣闻赈灾者，义之大者也……商之义，非独利己，亦利人……出粟赈灾，商义所在……"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "system": "silver-copper-upkeep",
+  "recipes": [
+    {
+      "id": "berth_normal",
+      "name": "正常停泊配方",
+      "kind": "berth",
+      "provisionsPerDay": 1,
+      "silverFeePerDayMg": 100,
+      "notes": "开放月内在港的较低停泊消耗。"
+    },
+    {
+      "id": "sailing_provisions",
+      "name": "在航口粮配方",
+      "kind": "sailing",
+      "provisionsPerDay": 2,
+      "silverFeePerDayMg": 0,
+      "notes": "航行途中每日口粮消耗。"
+    },
+    {
+      "id": "missed_monsoon_berth",
+      "name": "误风滞留高损耗配方",
+      "kind": "missed_monsoon",
+      "provisionsPerDay": 3,
+      "silverFeePerDayMg": 500,
+      "notes": "错过风期留港，模拟长崎唐馆高物价扣减。支持用自带活猪、口粮抵减白银规费支出。"
+    }
+  ]
+}

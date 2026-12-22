@@ -1,0 +1,17 @@
+{
+  "system": "silver-copper-policy",
+  "shinpai": {
+    "id": "shinpai",
+    "name": "长崎信牌",
+    "validMonths": 12,
+    "notes": "入长崎边必须持有有效信牌。信牌是 CoreSim/Policy 中的实体，不在对话脚本里。"
+  },
+  "copperFirst": {
+    "id": "copper_first",
+    "name": "先铜后帑",
+    "portId": "ningbo_zhapu",
+    "forcedCopperRatioBps": 6000,
+    "dueDelayDays": 30,
+    "notes": "大清海关强制交割：60% 洋铜进官库，生成延期 DebtContract，DueTick 到期从官库转出真实批次。"
+  }
+}

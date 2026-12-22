@@ -1,0 +1,113 @@
+{
+  "system": "silver-copper-monsoon",
+  "routes": [
+    {
+      "id": "ningbo_to_nagasaki",
+      "from": "ningbo_zhapu",
+      "to": "nagasaki",
+      "openMonths": [4, 5, 6],
+      "travelDays": 20,
+      "requiresShinpai": true,
+      "notes": "中国→长崎：夏季西南风，农历四至六月开放。入长崎需信牌。"
+    },
+    {
+      "id": "nagasaki_to_ningbo",
+      "from": "nagasaki",
+      "to": "ningbo_zhapu",
+      "openMonths": [9, 10, 11],
+      "travelDays": 20,
+      "requiresShinpai": false,
+      "notes": "长崎→中国：冬季东北风，农历九至十一月开放。"
+    },
+    {
+      "id": "ningbo_to_manila",
+      "from": "ningbo_zhapu",
+      "to": "manila",
+      "openMonths": [4, 5, 6],
+      "travelDays": 30,
+      "requiresShinpai": false,
+      "notes": "宁波→马尼拉：夏季西南风，农历四至六月开放。马尼拉银元贸易。"
+    },
+    {
+      "id": "manila_to_ningbo",
+      "from": "manila",
+      "to": "ningbo_zhapu",
+      "openMonths": [10, 11, 12],
+      "travelDays": 30,
+      "requiresShinpai": false,
+      "notes": "马尼拉→宁波：冬季东北风，农历十至十二月开放。"
+    },
+    {
+      "id": "canton_to_manila",
+      "from": "canton_macau",
+      "to": "manila",
+      "openMonths": [4, 5, 6],
+      "travelDays": 25,
+      "requiresShinpai": false,
+      "notes": "广州/澳门→马尼拉：夏季西南风，南洋贸易主航线。"
+    },
+    {
+      "id": "manila_to_canton",
+      "from": "manila",
+      "to": "canton_macau",
+      "openMonths": [10, 11, 12],
+      "travelDays": 25,
+      "requiresShinpai": false,
+      "notes": "马尼拉→广州/澳门：冬季东北风，银元北上。"
+    },
+    {
+      "id": "ningbo_to_canton",
+      "from": "ningbo_zhapu",
+      "to": "canton_macau",
+      "openMonths": [3, 4, 5, 6, 7, 8, 9, 10],
+      "travelDays": 15,
+      "requiresShinpai": false,
+      "notes": "宁波→广州/澳门：沿海内河航线，大部分月份通航。"
+    },
+    {
+      "id": "canton_to_ningbo",
+      "from": "canton_macau",
+      "to": "ningbo_zhapu",
+      "openMonths": [3, 4, 5, 6, 7, 8, 9, 10],
+      "travelDays": 15,
+      "requiresShinpai": false,
+      "notes": "广州/澳门→宁波：沿海内河航线，大部分月份通航。"
+    },
+    {
+      "id": "canton_to_ryukyu",
+      "from": "canton_macau",
+      "to": "ryukyu_annam",
+      "openMonths": [4, 5, 6],
+      "travelDays": 18,
+      "requiresShinpai": false,
+      "notes": "广州/澳门→琉球/安南：夏季西南风，琉球进贡与安南贸易。"
+    },
+    {
+      "id": "ryukyu_to_canton",
+      "from": "ryukyu_annam",
+      "to": "canton_macau",
+      "openMonths": [10, 11, 12],
+      "travelDays": 18,
+      "requiresShinpai": false,
+      "notes": "琉球/安南→广州/澳门：冬季东北风，铜钱外流。"
+    },
+    {
+      "id": "kyakhta_to_ningbo",
+      "from": "kyakhta",
+      "to": "ningbo_zhapu",
+      "openMonths": [5, 6, 7, 8, 9],
+      "travelDays": 60,
+      "requiresShinpai": false,
+      "notes": "恰克图→宁波：陆路茶马互市，夏秋季节通行，银铜北上。"
+    },
+    {
+      "id": "ningbo_to_kyakhta",
+      "from": "ningbo_zhapu",
+      "to": "kyakhta",
+      "openMonths": [5, 6, 7, 8, 9],
+      "travelDays": 60,
+      "requiresShinpai": false,
+      "notes": "宁波→恰克图：陆路茶马互市，夏秋季节通行，茶叶北上。"
+    }
+  ]
+}

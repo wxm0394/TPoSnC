@@ -1,0 +1,18 @@
+---
+description: 远方港价只读带时间戳的情报缓存
+alwaysApply: true
+---
+
+# Information Fog
+
+远方港口的现价禁止进 UI。界面只读 `MarketIntelCache`：观察 `Tick`、承运船、送达 `Tick`。情报随船，进港那一步才写入目的港与船东商馆；离港后条目老化，界面仍显示观察日。
+
+本商馆自己的舱货可读。代理人正停泊之港的公开订单簿可作为当地行情。别人的船舱默认不可见。视图代码禁止引用 `OrderBook`。地图只画已完成航行和已送达情报。
+
+```csharp
+// 禁止
+var live = world.Markets[remotePort].OrderBook.BestAsk;
+
+// 允许
+IntelEntry? intel = house.Intel.TryGet(remotePort, goodId);
+```

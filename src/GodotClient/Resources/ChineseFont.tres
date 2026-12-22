@@ -1,0 +1,10 @@
+[gd_resource type="SystemFont" format=3 uid://chinese_font_fallback]
+
+[resource]
+font_name = "Microsoft YaHei"
+fallbacks = [ "PingFang SC", "Noto Sans CJK SC", "SimHei" ]
+size = 16
+antialiased = true
+multichannel_signed_distance_field = false
+force_autohinter = false
+hinting = 1

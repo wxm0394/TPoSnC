@@ -1,0 +1,18 @@
+---
+description: 海上航线是绑定农历月的有向图
+alwaysApply: true
+---
+
+# Monsoon Graph
+
+航线是有向图，开放月绑定农历。默认：中国→长崎为四月至六月西南风，长崎→中国为九月至十一月东北风，以 `data/monsoon/` 为准。反向边不自动开放。
+
+非开放月的 `Sail` 失败，船留港，走更高的误风在港配方（物资、船况、缴给港方仓库的批次）。禁止用 `NavigationServer` 判定开航。入长崎另需 `CoreSim/Policy` 的信牌。权威政策在核心；Godot 状态机只镜像并送命令。
+
+```csharp
+// 禁止
+if (month is >= 4 and <= 9) sailEitherWay();
+
+// 允许
+if (monsoon.IsOpen(edge, calendar.LunarMonth)) world.Enqueue(new Sail(ship, edge));
+```

@@ -1,0 +1,44 @@
+{
+  "system": "integer-milligram",
+  "atomicUnit": "mg",
+  "atomicType": "MassMg",
+  "underlying": "long",
+  "units": [
+    {
+      "id": "mg",
+      "name": "毫克",
+      "milligrams": 1
+    },
+    {
+      "id": "qing_fen",
+      "name": "清库平分",
+      "milligrams": 373
+    },
+    {
+      "id": "qing_qian",
+      "name": "清库平钱",
+      "milligrams": 3730
+    },
+    {
+      "id": "qing_liang",
+      "name": "清库平两",
+      "milligrams": 37300
+    },
+    {
+      "id": "japanese_momme",
+      "name": "日匁",
+      "milligrams": 3750
+    },
+    {
+      "id": "japanese_kan",
+      "name": "日贯",
+      "milligrams": 3750000
+    },
+    {
+      "id": "spanish_dollar",
+      "name": "西班牙银元（8 里亚尔法定重）",
+      "milligrams": 27468
+    }
+  ],
+  "notes": "经济质量的唯一原子是毫克。清两→钱→分无余数（37300 可被 10 与 100 整除）。西银 27468 mg 对应 8/67 卡斯蒂利亚马克约 27.468 g 的整数毫克。禁止第二套浮点质量。"
+}

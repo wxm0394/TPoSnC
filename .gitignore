@@ -1,0 +1,77 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio
+.vs/
+*.vspx
+*.vsp
+*.vssscc
+
+# Godot 4
+.godot/
+*.uid
+*.import
+export_presets.cfg
+*.translation
+*.mono/
+*.godot/imported/
+*.godot/mono/
+*.godot/editor/
+*.godot/exported/
+*.godot/imported/
+*.godot/mono/
+*.godot/editor/
+*.godot/exported/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test results
+TestResults/
+*.trx
+coverage.json
+coverage.xml
+*.coverage
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg

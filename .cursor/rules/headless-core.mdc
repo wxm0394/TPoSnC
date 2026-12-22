@@ -1,0 +1,20 @@
+---
+description: CoreSim 无 Godot、日刻固定、五十年无头验收
+alwaysApply: true
+---
+
+# Headless Core
+
+`src/CoreSim` 是 `net8.0` 类库，只引用 BCL。`src/GodotClient` 独占 Godot，只发命令、只读快照与 `MarketIntelCache`。经济权威数据在 `data/`，由 CoreSim 加载。
+
+禁止写进 `src/CoreSim`：`using Godot`、`DateTime.Now`、`Guid.NewGuid()`、无种子 `Random`。存档只序列化 `WorldState`。验收是无显示的 `dotnet test` 跑完 50 个农历年。
+
+日刻顺序固定：命令（含离港检查）→ 过一日 → 到港并交付情报 → 配方 → 每节点清算一次 → 每节点一轮私销与一轮私铸 → 损耗 → 快照。已离港的船走完当前边。
+
+```csharp
+// 禁止
+using Godot;
+
+// 允许
+world.Enqueue(new Sail(shipId, edgeId));
+```

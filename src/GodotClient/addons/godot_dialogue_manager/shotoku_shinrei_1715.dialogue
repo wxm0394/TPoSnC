@@ -1,0 +1,12 @@
+~ start
+新井白石: 幕府金银外流日甚，长崎铜产见削！正德五年定《海舶互市新例》，限制唐船为三十艘，凡买铜者，必须以干鲍、海参、昆布等海货代物替！
+- 遵从新例，搭售干鲍海参代物替换铜 [request_shinpai] => accept_regulations
+- 呈递折奏，请求豁免生丝出口附加税 [submit_memorial:mu_tianyan_kaihai_yucai_shu] => request_exemption
+
+~ accept_regulations
+唐商代表: 幕府新例虽严，海货代物替尚可平抑铜价。我等备齐海味配载，换取信牌与棹铜回国！
+=> END
+
+~ request_exemption
+唐商代表: 谨递奏折，祈请海关豁免生丝附加苛税，两相权衡，以维东南商路。
+=> END
