@@ -9,6 +9,9 @@ namespace SilverCopper.GodotClient.View;
 public partial class Main : Control
 {
     private Addons.DialogueManager.DialogueView? _dialogueView;
+    private TabContainer _bottomTabs = null!;
+    private PortTradePanel _tradePanel = null!;
+    private bool _hasTriggeredNagasakiDialogue;
 
     public override void _Ready()
     {
@@ -53,27 +56,77 @@ public partial class Main : Control
         body.AddChild(chart);
 
         // Bottom panels: Campaign and Endgame (in a tab container)
-        var bottomTabs = new TabContainer();
-        bottomTabs.SizeFlagsVertical = SizeFlags.ShrinkEnd;
-        bottomTabs.CustomMinimumSize = new Vector2(0, 300);
-        root.AddChild(bottomTabs);
+        _bottomTabs = new TabContainer();
+        _bottomTabs.SizeFlagsVertical = SizeFlags.ShrinkEnd;
+        _bottomTabs.CustomMinimumSize = new Vector2(0, 300);
+        root.AddChild(_bottomTabs);
 
         var campaignPanel = new CampaignPanel();
         campaignPanel.Name = "商贾生涯";
-        bottomTabs.AddChild(campaignPanel);
+        _bottomTabs.AddChild(campaignPanel);
 
-        var tradePanel = new PortTradePanel();
-        tradePanel.Name = "市易交易";
-        bottomTabs.AddChild(tradePanel);
+        _tradePanel = new PortTradePanel();
+        _tradePanel.Name = "市易交易";
+        _bottomTabs.AddChild(_tradePanel);
 
         var endgameScroll = new EndgameScroll();
         endgameScroll.Name = "终局长卷";
-        bottomTabs.AddChild(endgameScroll);
+        _bottomTabs.AddChild(endgameScroll);
+
+        // 3D port / Tokan diorama (pure presentation, ARCHITECTURE.md §9).
+        var port3D = new Port3DView();
+        port3D.Name = "港口 3D 场景";
+        port3D.CustomMinimumSize = new Vector2(0, 300);
+        port3D.ReturnToSeaChart += OnPortReturnToSeaChart;
+        port3D.OpenPanel += OnPortOpenPanel;
+        port3D.ToggleExpand += (expanded) =>
+        {
+            _bottomTabs.CustomMinimumSize = expanded ? new Vector2(0, 600) : new Vector2(0, 300);
+        };
+        _bottomTabs.AddChild(port3D);
 
         // Dialogue System overlay
         _dialogueView = new Addons.DialogueManager.DialogueView();
         _dialogueView.Name = "DialogueView";
         AddChild(_dialogueView);
+    }
+
+    /// <summary>
+    /// Called when the player "sails" from the 3D port world: switch the bottom
+    /// tab to the trade panel so the player can engage in trade/sailing.
+    /// </summary>
+    private void OnPortReturnToSeaChart()
+    {
+        _bottomTabs.CurrentTab = _bottomTabs.GetTabIdxFromControl(_tradePanel);
+    }
+
+    /// <summary>
+    /// Called when the player interacts with a 3D object (crate/ship): switch to the 2D trade panel.
+    /// </summary>
+    private void OnPortOpenPanel(string kind, string targetId)
+    {
+        if (kind == "Warehouse")
+        {
+            _bottomTabs.CurrentTab = _bottomTabs.GetTabIdxFromControl(_tradePanel);
+        }
+        else if (kind == "Ship")
+        {
+            _bottomTabs.CurrentTab = _bottomTabs.GetTabIdxFromControl(_tradePanel);
+        }
+        else if (kind == "Trade")
+        {
+            _bottomTabs.CurrentTab = _bottomTabs.GetTabIdxFromControl(_tradePanel);
+        }
+        else
+        {
+            _bottomTabs.CurrentTab = _bottomTabs.GetTabIdxFromControl(_tradePanel);
+        }
+
+        if (!_hasTriggeredNagasakiDialogue && targetId.StartsWith("nagasaki", System.StringComparison.OrdinalIgnoreCase))
+        {
+            _hasTriggeredNagasakiDialogue = true;
+            TriggerDialogue("res://addons/godot_dialogue_manager/nagasaki_first_arrival.dialogue");
+        }
     }
 
     /// <summary>

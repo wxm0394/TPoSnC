@@ -17,6 +17,9 @@ public sealed record SailCommand(long ShipId, string RouteId) : Command;
 /// <summary>Command to transfer a currency lot between storage locations.</summary>
 public sealed record TransferLotCommand(long LotId, string TargetLocationId) : Command;
 
+/// <summary>Command to transfer a good stack between storage locations.</summary>
+public sealed record TransferStackCommand(long StackId, string TargetLocationId) : Command;
+
 /// <summary>Command to request a Shinpai for a trading house.</summary>
 public sealed record RequestShinpaiCommand(long HouseId) : Command;
 

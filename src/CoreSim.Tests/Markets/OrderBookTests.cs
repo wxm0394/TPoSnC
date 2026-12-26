@@ -94,7 +94,7 @@ public class OrderBookTests
         book.AddOrder(sellOrder);
 
         // Clear
-        var trades = book.Clear(world.Storage, world.Lots, world.Stacks);
+        var trades = book.Clear(world.Storage, world.Lots, world.Stacks, world.Ids);
 
         // Verify trade executed
         Assert.Single(trades);
@@ -165,7 +165,7 @@ public class OrderBookTests
         book.AddOrder(buyOrder);
         book.AddOrder(sellOrder);
 
-        var trades = book.Clear(world.Storage, world.Lots, world.Stacks);
+        var trades = book.Clear(world.Storage, world.Lots, world.Stacks, world.Ids);
 
         Assert.Single(trades);
         Assert.Equal(50, trades[0].Quantity);
@@ -430,7 +430,7 @@ public class OrderBookTests
         book.AddOrder(buy2);
         book.AddOrder(sell);
 
-        var trades = book.Clear(world.Storage, world.Lots, world.Stacks);
+        var trades = book.Clear(world.Storage, world.Lots, world.Stacks, world.Ids);
 
         // Should get 2 trades: sell 50 to buy1 (price 3), sell 50 to buy2 (price 2)
         Assert.Equal(2, trades.Count);

@@ -228,6 +228,33 @@ public partial class SimulationBridge : Node
         return null;
     }
 
+    /// <summary>Transfers a good stack between the ship hold and a warehouse.</summary>
+    public string? EnqueueTransferStack(long stackId, string targetLocationId)
+    {
+        if (!_world.Stacks.TryGetValue(stackId, out var stack))
+        {
+            return Reject($"货物堆 {stackId} 不存在。");
+        }
+
+        var target = ResolveLocation(targetLocationId);
+        if (target is null)
+        {
+            return Reject($"目标仓库 {targetLocationId} 不存在。");
+        }
+
+        if (target.Value.Kind == StorageKind.ShipHold)
+        {
+            var ship = System.Linq.Enumerable.FirstOrDefault(_world.Ships.Values, s => s.Hold.Equals(target.Value));
+            if (ship is not null && !ship.CanAcceptStack(_world.Storage, _world.Lots, _world.Stacks, stack))
+            {
+                return Reject("船舱超载或格位不足。");
+            }
+        }
+
+        _world.Commands.Enqueue(new TransferStackCommand(stackId, targetLocationId));
+        return null;
+    }
+
     /// <summary>Requests a new shinpai for the player house.</summary>
     public string? EnqueueRequestShinpai()
     {
@@ -266,6 +293,8 @@ public partial class SimulationBridge : Node
                 return Reject($"批次 {escrowLotId} 不存在。");
             }
 
+            _world.Storage.TransferLot(escrowLotId, escrowLocation);
+
             var order = CurrencyDeliveryOrder.Buy(
                 _world.Ids.Next(), _playerHouseId, good, escrowLocation, _world.Clock.Tick,
                 lot, quantity, new NominalAmount(lot.Currency, pricePerUnitCount));
@@ -277,6 +306,8 @@ public partial class SimulationBridge : Node
             {
                 return Reject($"货物堆 {escrowStackId} 不存在。");
             }
+
+            _world.Storage.TransferStack(escrowStackId, escrowLocation);
 
             var order = CurrencyDeliveryOrder.Sell(
                 _world.Ids.Next(), _playerHouseId, good, escrowLocation, _world.Clock.Tick,
@@ -307,6 +338,8 @@ public partial class SimulationBridge : Node
         var node = _world.MarketFor(portId);
         var escrowLocation = new StorageLocation(StorageKind.MarketCounter, $"counter_{portId}");
         var wantsGood = new GoodId(wantsGoodId);
+
+        _world.Storage.TransferStack(escrowStackId, escrowLocation);
 
         var order = BarterOrder.Create(
             _world.Ids.Next(), _playerHouseId,
@@ -620,7 +653,7 @@ public partial class SimulationBridge : Node
             _world.PlayerIdentity.StartingSilverMg,
             _world.PlayerIdentity.StartingShinpaiQuota,
             _world.PlayerIdentity.MustMeetAnnualCopperQuota,
-            _world.PlayerIdentity.CanAccessNagasakiDirectly,
+            !_world.PlayerIdentity.CanAccessNagasakiDirectly,
             _world.PlayerIdentity.Description);
     }
 
@@ -867,6 +900,11 @@ public partial class SimulationBridge : Node
         if (id == house.HomeWarehouse.Id)
         {
             return house.HomeWarehouse;
+        }
+
+        if (id.StartsWith("wh_"))
+        {
+            return new StorageLocation(StorageKind.Warehouse, id);
         }
 
         return null;

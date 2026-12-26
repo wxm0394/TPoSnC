@@ -97,9 +97,9 @@ public class EndgameReportTests
         var report = EndgameReport.Generate(
             world, 1670, 1700, "江浙民商", IdentityKind.CivilianMerchant);
         
-        // TotalMeltLossMg and TotalMintLossMg both read from TotalLossMg
-        Assert.True(report.TotalMeltLossMg >= 8000);
-        Assert.True(report.TotalMintLossMg >= 8000);
+        // TotalMeltLossMg reads melt fire loss, TotalMintLossMg reads mint loss
+        Assert.Equal(5000, report.TotalMeltLossMg);
+        Assert.Equal(3000, report.TotalMintLossMg);
     }
 
     [Fact]

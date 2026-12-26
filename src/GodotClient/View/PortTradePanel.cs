@@ -123,17 +123,17 @@ public partial class PortTradePanel : VBoxContainer
 
         // ---- Barter: Nagasaki 代物替 ----
         var silkStack = _snapshot.Stacks
-            .Where(s => s.LocationId == "hold_ship" && s.GoodId == "silk")
+            .Where(s => s.LocationId == "hold_ship" && s.GoodId == "raw_silk")
             .OrderByDescending(s => s.Quantity)
             .FirstOrDefault();
         if (silkStack is not null)
         {
-            AddBarterButton("长崎·丝绸换铜", "nagasaki", silkStack, "copper_ingot", 50, 300);
-            AddBarterButton("长崎·丝绸换海参", "nagasaki", silkStack, "sea_cucumber", 20, 400);
+            AddBarterButton("长崎·生丝换铜", "nagasaki", silkStack, "copper_ingot", 50, 300);
+            AddBarterButton("长崎·生丝换海参", "nagasaki", silkStack, "sea_cucumber", 20, 400);
         }
         else
         {
-            AddDisabledNote("船舱无丝绸货堆，无法在长崎代物替。");
+            AddDisabledNote("船舱无生丝货堆，无法在长崎代物替。");
         }
     }
 

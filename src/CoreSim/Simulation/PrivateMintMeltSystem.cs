@@ -124,7 +124,13 @@ public static class PrivateMintMeltSystem
                 }
 
                 var def = catalog.Get(lot.Currency);
-                if (def.PrivateMeltWedgeBps <= 0)
+                int meltWedgeBps = (lot.Currency.Value == "qianlong_qingqian" && world.PolicyState.QianlongPrivateMeltWedgeBpsOverride >= 0)
+                    ? world.PolicyState.QianlongPrivateMeltWedgeBpsOverride
+                    : (world.PolicyState.PrivateMeltWedgeBpsOverride >= 0
+                        ? world.PolicyState.PrivateMeltWedgeBpsOverride
+                        : def.PrivateMeltWedgeBps);
+
+                if (meltWedgeBps <= 0)
                 {
                     continue;
                 }
@@ -137,7 +143,7 @@ public static class PrivateMintMeltSystem
                     lotId,
                     pureCuMg,
                     nominalWen,
-                    def.PrivateMeltWedgeBps,
+                    meltWedgeBps,
                     def.MeltFireLossBps,
                     location,
                     lot.Currency));
@@ -147,7 +153,11 @@ public static class PrivateMintMeltSystem
         // Precompute copper_ingot stack candidates (node-independent values)
         var stackCandidates = new List<CopperStackCandidate>();
         var mintDef = catalog.Get(new CurrencyId("private_small_cash"));
-        bool canMint = mintDef.PrivateMintWedgeBps > 0 && mintDef.MintCoinWeightMg > 0;
+        int mintWedgeBps = world.PolicyState.PrivateMintWedgeBpsOverride >= 0
+            ? world.PolicyState.PrivateMintWedgeBpsOverride
+            : mintDef.PrivateMintWedgeBps;
+
+        bool canMint = mintWedgeBps > 0 && mintDef.MintCoinWeightMg > 0;
         long copperPerWen = canMint ? mintDef.MintCoinWeightMg * mintDef.DefaultCopperPurity.Bps / 10000 : 0;
 
         if (canMint)
@@ -184,7 +194,7 @@ public static class PrivateMintMeltSystem
                         fireLossMg,
                         remainderMg,
                         location,
-                        mintDef.PrivateMintWedgeBps,
+                        mintWedgeBps,
                         copperPerWen));
                 }
             }
@@ -204,7 +214,7 @@ public static class PrivateMintMeltSystem
             // If a lot melted, the resulting copper_ingot stack must be visible to this node's mint round
             if (newStack != null && canMint)
             {
-                AddStackCandidate(newStack, newStackLoc, mintDef, copperPerWen, stackCandidates);
+                AddStackCandidate(newStack, newStackLoc, mintDef, mintWedgeBps, copperPerWen, stackCandidates);
             }
 
             // Mint round: find first eligible copper_ingot stack
@@ -308,6 +318,7 @@ public static class PrivateMintMeltSystem
         GoodStack stack,
         StorageLocation location,
         CurrencyDefinition mintDef,
+        int mintWedgeBps,
         long copperPerWen,
         List<CopperStackCandidate> stackCandidates)
     {
@@ -327,7 +338,7 @@ public static class PrivateMintMeltSystem
             fireLossMg,
             remainderMg,
             location,
-            mintDef.PrivateMintWedgeBps,
+            mintWedgeBps,
             copperPerWen));
     }
 

@@ -205,7 +205,7 @@ public partial class PriceChart : VBoxContainer
                 float y = pad + plotH * i / 4f;
                 DrawLine(new Vector2(pad, y), new Vector2(w - pad, y), new Color(0.55f, 0.5f, 0.42f), 1);
                 long val = max - (max - min) * i / 4;
-                DrawString(ThemeDB.FallbackFont, new Vector2(2, y + 4), val.ToString(), HorizontalAlignment.Left, -1, 10, InkSecondary);
+                DrawString(GetThemeDefaultFont(), new Vector2(2, y + 4), val.ToString(), HorizontalAlignment.Left, -1, 10, InkSecondary);
             }
 
             // Build the Ningbo copper price polyline.
@@ -265,7 +265,7 @@ public partial class PriceChart : VBoxContainer
                 int idx = FirstIndexAtOrAfterYear(CrisisYears[c]);
                 if (idx < 0) continue;
                 float x = pad + plotW * idx / (float)(_series.Count - 1);
-                DrawString(ThemeDB.FallbackFont, new Vector2(x - 20, h - 2), CrisisNames[c], HorizontalAlignment.Left, -1, 9, Vermilion);
+                DrawString(GetThemeDefaultFont(), new Vector2(x - 20, h - 2), CrisisNames[c], HorizontalAlignment.Left, -1, 9, Vermilion);
             }
 
             // Crosshair + tooltip at the hover position.
@@ -320,7 +320,7 @@ public partial class PriceChart : VBoxContainer
 
             for (int i = 0; i < lines.Length; i++)
             {
-                DrawString(ThemeDB.FallbackFont, new Vector2(boxX + 6, boxY + 14 + i * 14), lines[i], HorizontalAlignment.Left, -1, 11, InkPrimary);
+                DrawString(GetThemeDefaultFont(), new Vector2(boxX + 6, boxY + 14 + i * 14), lines[i], HorizontalAlignment.Left, -1, 11, InkPrimary);
             }
         }
 

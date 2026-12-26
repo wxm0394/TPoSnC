@@ -39,13 +39,13 @@ public class HistoricalPolicyMutationTests
     }
 
     [Fact]
-    public void SeaBanRelaxation_1684_ReducesCashWeightTo10000()
+    public void SeaBanRelaxation_1684_ReducesCashWeightTo3730()
     {
         var (world, engine) = BuildWorld(1680);
-        Assert.Equal(14000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(5222, world.PolicyState.QingStandardCashWeightMg);
 
         AdvanceTo(world, engine, 1684, 2);
-        Assert.Equal(10000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(3730, world.PolicyState.QingStandardCashWeightMg);
         Assert.Equal(300, world.PolicyState.JiangnanTradeFrictionBps); // 500 - 200
     }
 
@@ -62,25 +62,25 @@ public class HistoricalPolicyMutationTests
     }
 
     [Fact]
-    public void GenrokuRecoinage_1695_SetsKanEiSilverPurityTo6400()
+    public void GenrokuRecoinage_1695_SetsGenrokuChoginSilverPurityTo6400()
     {
         var (world, engine) = BuildWorld(1690);
-        Assert.Equal(-1, world.PolicyState.KanEiSilverPurityBpsOverride);
+        Assert.Equal(-1, world.PolicyState.GenrokuChoginSilverPurityBpsOverride);
 
         AdvanceTo(world, engine, 1695, 11);
-        Assert.Equal(6400, world.PolicyState.KanEiSilverPurityBpsOverride);
+        Assert.Equal(6400, world.PolicyState.GenrokuChoginSilverPurityBpsOverride);
     }
 
     [Fact]
     public void CopperCoinRestoration_1702_RestoresWeightAndWedges()
     {
         var (world, engine) = BuildWorld(1680);
-        // 1684 event already reduced weight to 10000
+        // 1684 event already reduced weight to 3730
         AdvanceTo(world, engine, 1684, 2);
-        Assert.Equal(10000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(3730, world.PolicyState.QingStandardCashWeightMg);
 
         AdvanceTo(world, engine, 1702, 4);
-        Assert.Equal(14000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(5222, world.PolicyState.QingStandardCashWeightMg);
         Assert.Equal(800, world.PolicyState.PrivateMeltWedgeBpsOverride);
         Assert.Equal(1000, world.PolicyState.PrivateMintWedgeBpsOverride);
     }
@@ -103,10 +103,12 @@ public class HistoricalPolicyMutationTests
         var (world, engine) = BuildWorld(1712);
         Assert.False(world.PolicyState.RequireSeafoodBarterForCopper);
         Assert.Equal(200, world.PolicyState.SilkExportTaxBps);
+        Assert.Equal(70, world.PolicyState.AnnualShinpaiQuota);
 
         AdvanceTo(world, engine, 1715, 2);
         Assert.True(world.PolicyState.RequireSeafoodBarterForCopper);
         Assert.Equal(500, world.PolicyState.SilkExportTaxBps);
+        Assert.Equal(30, world.PolicyState.AnnualShinpaiQuota);
     }
 
     [Fact]
@@ -117,7 +119,7 @@ public class HistoricalPolicyMutationTests
         Assert.Equal(-1, world.PolicyState.QianlongPrivateMeltWedgeBpsOverride);
 
         AdvanceTo(world, engine, 1740, 7);
-        Assert.Equal(2000, world.PolicyState.QianlongTinBpsOverride);
+        Assert.Equal(200, world.PolicyState.QianlongTinBpsOverride);
         Assert.Equal(1200, world.PolicyState.QianlongPrivateMeltWedgeBpsOverride);
     }
 
@@ -126,11 +128,11 @@ public class HistoricalPolicyMutationTests
     {
         var (world, engine) = BuildWorld(1680);
         AdvanceTo(world, engine, 1684, 2);
-        Assert.Equal(10000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(3730, world.PolicyState.QingStandardCashWeightMg);
 
         // Advance well past the event; the mutation should not re-apply.
         AdvanceTo(world, engine, 1685, 1);
-        Assert.Equal(10000, world.PolicyState.QingStandardCashWeightMg);
+        Assert.Equal(3730, world.PolicyState.QingStandardCashWeightMg);
         Assert.Contains("sea_ban_relaxation", world.PolicyState.AppliedEventIds);
     }
 
@@ -158,22 +160,22 @@ public class HistoricalPolicyMutationTests
         var state = new PolicyState();
         var mutation = new PolicyMutation("NonExistentProperty", "set", 5L);
         mutation.Apply(state); // Should not throw
-        Assert.Equal(14000, state.QingStandardCashWeightMg);
+        Assert.Equal(5222, state.QingStandardCashWeightMg);
     }
 
     [Fact]
     public void PolicyState_ResetToDefaults_RestoresAllKnobs()
     {
         var state = new PolicyState();
-        state.QingStandardCashWeightMg = 10000;
-        state.KanEiSilverPurityBpsOverride = 6400;
+        state.QingStandardCashWeightMg = 3730;
+        state.GenrokuChoginSilverPurityBpsOverride = 6400;
         state.RequireSeafoodBarterForCopper = true;
         state.AppliedEventIds.Add("test_event");
 
         state.ResetToDefaults();
 
-        Assert.Equal(14000, state.QingStandardCashWeightMg);
-        Assert.Equal(-1, state.KanEiSilverPurityBpsOverride);
+        Assert.Equal(5222, state.QingStandardCashWeightMg);
+        Assert.Equal(-1, state.GenrokuChoginSilverPurityBpsOverride);
         Assert.False(state.RequireSeafoodBarterForCopper);
         Assert.Empty(state.AppliedEventIds);
     }

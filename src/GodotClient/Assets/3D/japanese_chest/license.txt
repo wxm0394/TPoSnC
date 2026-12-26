@@ -1,0 +1,11 @@
+Model Information:
+* title:	Japanese Chest
+* source:	https://sketchfab.com/3d-models/japanese-chest-8cbc2e814ae642abaa938deb4f6f245a
+* author:	stasloveless (https://sketchfab.com/chertpaderi)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Japanese Chest" (https://sketchfab.com/3d-models/japanese-chest-8cbc2e814ae642abaa938deb4f6f245a) by stasloveless (https://sketchfab.com/chertpaderi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

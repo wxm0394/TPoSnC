@@ -231,6 +231,18 @@ public class CampaignIdentityQuotaTests
     }
 
     [Fact]
+    public void FourClassReputation_LargeTradeVolume_DoesNotOverflowInt()
+    {
+        var rep = new FourClassReputation();
+        long largeVolume = 3_000_000_000L; // Exceeds int.MaxValue (2,147,483,647)
+        rep.RecordTrade(largeVolume);
+        
+        Assert.Equal(largeVolume, rep.TotalTradeVolumeMgLong);
+        Assert.Equal(int.MaxValue, rep.TotalTradeVolumeMg);
+        Assert.Equal(3_000_000L, rep.ReputationPoints);
+    }
+
+    [Fact]
     public void FourClassReputation_RecordMemorial_Gives50Points()
     {
         var rep = new FourClassReputation();

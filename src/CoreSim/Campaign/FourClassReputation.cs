@@ -8,7 +8,8 @@ public sealed class FourClassReputation
 {
     public ReputationClass CurrentClass { get; private set; }
     public long ReputationPoints { get; private set; }
-    public int TotalTradeVolumeMg { get; private set; }
+    public long TotalTradeVolumeMgLong { get; private set; }
+    public int TotalTradeVolumeMg => (int)Math.Min(TotalTradeVolumeMgLong, int.MaxValue);
     public int MemorialsSubmitted { get; private set; }
     public int CrisesResolved { get; private set; }
 
@@ -16,7 +17,7 @@ public sealed class FourClassReputation
     {
         CurrentClass = ReputationClass.LowerMerchant;
         ReputationPoints = 0;
-        TotalTradeVolumeMg = 0;
+        TotalTradeVolumeMgLong = 0;
         MemorialsSubmitted = 0;
         CrisesResolved = 0;
     }
@@ -26,7 +27,7 @@ public sealed class FourClassReputation
     /// </summary>
     public void RecordTrade(long tradeVolumeMg)
     {
-        TotalTradeVolumeMg += (int)tradeVolumeMg;
+        TotalTradeVolumeMgLong += tradeVolumeMg;
         ReputationPoints += tradeVolumeMg / 1000; // 1 point per 1000 mg traded
         UpdateClass();
     }

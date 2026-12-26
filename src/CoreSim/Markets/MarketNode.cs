@@ -75,7 +75,7 @@ public sealed class MarketNode
         // Currency delivery: clear each book independently
         foreach (var book in _books.Values.OrderBy(b => b.Good.Value))
         {
-            trades.AddRange(book.Clear(storage, lots, stacks));
+            trades.AddRange(book.Clear(storage, lots, stacks, ids));
         }
 
         // Barter: match across books

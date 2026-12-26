@@ -203,7 +203,7 @@ public partial class MacroFlowMap : Control
 
         // Monsoon label in corner
         string monsoonLabel = isSummerMonsoon ? "夏季西南季风 → 长崎" : "冬季东北季风 → 宁波/广州";
-        DrawString(ThemeDB.FallbackFont, new Vector2(12, 22), monsoonLabel, HorizontalAlignment.Left, -1, 13, streamColor);
+        DrawString(GetThemeDefaultFont(), new Vector2(12, 22), monsoonLabel, HorizontalAlignment.Left, -1, 13, streamColor);
     }
 
     private void DrawRoutes(Rect2 rect)
@@ -236,7 +236,7 @@ public partial class MacroFlowMap : Control
             Vector2 mid = (from + to) * 0.5f;
             string label = $"{route.Id} ({route.TravelDays}d)";
             if (route.RequiresShinpai) label += " [信牌]";
-            DrawString(ThemeDB.FallbackFont, mid - new Vector2(60, -10), label, HorizontalAlignment.Center, -1, 11, routeColor);
+            DrawString(GetThemeDefaultFont(), mid - new Vector2(60, -10), label, HorizontalAlignment.Center, -1, 11, routeColor);
         }
     }
 
@@ -258,7 +258,7 @@ public partial class MacroFlowMap : Control
         DrawCircle(pos, 12f, new Color(sealColor.R, sealColor.G, sealColor.B, 0.85f));
 
         // Port name
-        DrawString(ThemeDB.FallbackFont, pos + new Vector2(-40, 34), name, HorizontalAlignment.Center, 40, 13, InkPrimary);
+        DrawString(GetThemeDefaultFont(), pos + new Vector2(-40, 34), name, HorizontalAlignment.Center, 40, 13, InkPrimary);
 
         // Price / delay text
         if (price is not null)
@@ -266,13 +266,13 @@ public partial class MacroFlowMap : Control
             if (isLive)
             {
                 string priceText = $"{price.CopperMgPerWen} mg/文";
-                DrawString(ThemeDB.FallbackFont, pos + new Vector2(-40, 48), priceText, HorizontalAlignment.Center, 40, 11, CopperGreen);
+                DrawString(GetThemeDefaultFont(), pos + new Vector2(-40, 48), priceText, HorizontalAlignment.Center, 40, 11, CopperGreen);
             }
             else
             {
                 long lagDays = price.DeliveredTick > 0 ? _snapshot.Clock.Tick - price.DeliveredTick : -1;
                 string lagText = lagDays >= 0 ? $"滞后 {lagDays} 日" : "无情报";
-                DrawString(ThemeDB.FallbackFont, pos + new Vector2(-40, 48), lagText, HorizontalAlignment.Center, 40, 11, SilverGrey);
+                DrawString(GetThemeDefaultFont(), pos + new Vector2(-40, 48), lagText, HorizontalAlignment.Center, 40, 11, SilverGrey);
             }
         }
     }
@@ -295,7 +295,7 @@ public partial class MacroFlowMap : Control
         DrawColoredPolygon(sail, PaperBg);
         DrawPolyline(new[] { sail[0], sail[1], sail[2], sail[0] }, InkBorder, 1.5f);
 
-        DrawString(ThemeDB.FallbackFont, pos + new Vector2(-20, -18), "信牌船", HorizontalAlignment.Center, 40, 11, Vermilion);
+        DrawString(GetThemeDefaultFont(), pos + new Vector2(-20, -18), "信牌船", HorizontalAlignment.Center, 40, 11, Vermilion);
     }
 
     private void DrawPricePanel(Rect2 rect)
@@ -312,7 +312,7 @@ public partial class MacroFlowMap : Control
         DrawRect(panelRect, InkBorder, false, 2f);
 
         // Title
-        DrawString(ThemeDB.FallbackFont, panelPos + new Vector2(10, 22), "铜价情报 (mg/文)", HorizontalAlignment.Left, -1, 15, InkPrimary);
+        DrawString(GetThemeDefaultFont(), panelPos + new Vector2(10, 22), "铜价情报 (mg/文)", HorizontalAlignment.Left, -1, 15, InkPrimary);
 
         // Price rows
         float y = 44;
@@ -326,7 +326,7 @@ public partial class MacroFlowMap : Control
 
             string line = $"{liveMark} {portName}: {price.CopperMgPerWen} ({age})";
             Color color = price.IsLive ? CopperGreen : SilverGrey;
-            DrawString(ThemeDB.FallbackFont, panelPos + new Vector2(10, y), line, HorizontalAlignment.Left, -1, 12, color);
+            DrawString(GetThemeDefaultFont(), panelPos + new Vector2(10, y), line, HorizontalAlignment.Left, -1, 12, color);
             y += 19;
         }
 
@@ -334,7 +334,7 @@ public partial class MacroFlowMap : Control
         var ningboPrice = _snapshot.Prices.FirstOrDefault(p => p.PortId == "ningbo_zhapu");
         if (ningboPrice is not null)
         {
-            DrawString(ThemeDB.FallbackFont, panelPos + new Vector2(10, y + 6), $"天下铜尺: {ningboPrice.CopperMgPerWen} mg/文", HorizontalAlignment.Left, -1, 13, Vermilion);
+            DrawString(GetThemeDefaultFont(), panelPos + new Vector2(10, y + 6), $"天下铜尺: {ningboPrice.CopperMgPerWen} mg/文", HorizontalAlignment.Left, -1, 13, Vermilion);
         }
     }
 
@@ -359,7 +359,7 @@ public partial class MacroFlowMap : Control
             DrawRect(new Rect2(bannerRect.Position, new Vector2(6, bannerH)), Vermilion);
 
             string text = $"⚠ {banner.Name} ({banner.Year}年{banner.Month}月起 {banner.DurationMonths}月)";
-            DrawString(ThemeDB.FallbackFont, bannerRect.Position + new Vector2(14, 19), text, HorizontalAlignment.Left, -1, 13, InkPrimary);
+            DrawString(GetThemeDefaultFont(), bannerRect.Position + new Vector2(14, 19), text, HorizontalAlignment.Left, -1, 13, InkPrimary);
 
             y += bannerH + 4;
         }

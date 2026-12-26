@@ -83,8 +83,8 @@ public sealed class EndgameReport
         }
 
         // Act 2: Currency Crisis Record
-        report.TotalMeltLossMg = world.MetalAudit.TotalLossMg;
-        report.TotalMintLossMg = world.MetalAudit.TotalLossMg;
+        report.TotalMeltLossMg = world.MetalAudit.CopperMeltFireLossMg;
+        report.TotalMintLossMg = world.MetalAudit.CopperMintLossMg;
 
         // Collect active historical events at end year
         var calendar = world.Clock.Calendar;

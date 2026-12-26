@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ingots - Game Ready
+* source:	https://sketchfab.com/3d-models/ingots-game-ready-4e7372d884574c82a7d609a2b7a92fb2
+* author:	xXZEALXx (https://sketchfab.com/xXZEALXx)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ingots - Game Ready" (https://sketchfab.com/3d-models/ingots-game-ready-4e7372d884574c82a7d609a2b7a92fb2) by xXZEALXx (https://sketchfab.com/xXZEALXx) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

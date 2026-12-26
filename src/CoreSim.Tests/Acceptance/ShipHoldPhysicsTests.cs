@@ -44,6 +44,11 @@ public class ShipHoldPhysicsTests
             maxCargoMassMg);
         world.Ships[ship.ShipId] = ship;
 
+        // Upkeep reserve: a silver lot in the house warehouse so the daily berth
+        // fee is paid from the warehouse rather than depleting cargo transferred
+        // into the ship's hold during these physics tests.
+        MakeSilverLot(world, 1000000);
+
         var engine = new DayTickEngine(world, upkeep, ports);
         return (world, engine, ship, house);
     }

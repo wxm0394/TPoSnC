@@ -71,6 +71,10 @@ public sealed class DayTickEngine
         // Step 7: Settle in-port and at-sea consumption.
         Upkeep();
 
+        // Step 7b: Settle due debt contracts from official copper-first deliveries,
+        // transferring real promised silver lots from customs to creditor house warehouses.
+        SettleDueDebts();
+
         // Step 8: Collect domain events, publish snapshots by observer permission.
         CollectEvents();
     }
@@ -90,6 +94,9 @@ public sealed class DayTickEngine
                     break;
                 case TransferLotCommand transfer:
                     ApplyTransfer(transfer);
+                    break;
+                case TransferStackCommand transferStack:
+                    ApplyTransferStack(transferStack);
                     break;
                 case RequestShinpaiCommand request:
                     ApplyRequestShinpai(request);
@@ -136,7 +143,21 @@ public sealed class DayTickEngine
             return; // rejected, ship stays in port
         }
 
-        ship.TryDepart(route, _world.Clock.CurrentDate.Month);
+        string departurePort = ship.CurrentPortId;
+        long price = _world.Markets.TryGetValue(departurePort, out var departureNode) ? departureNode.CopperMgPerWen : 0;
+        if (ship.TryDepart(route, _world.Clock.CurrentDate.Month))
+        {
+            // Departure succeeded: clear any missed-monsoon flag.
+            ship.HasMissedMonsoon = false;
+            var entry = new IntelEntry(departurePort, "copper_ingot", price, _world.Clock.Tick, ship.ShipId, _world.Clock.Tick);
+            ship.CarriedIntel.Add(entry);
+        }
+        else
+        {
+            // Departure intent was blocked by a closed monsoon route: the ship
+            // stays in port and pays the higher missed-monsoon berth rate.
+            ship.HasMissedMonsoon = true;
+        }
     }
 
     private void ApplyTransfer(TransferLotCommand transfer)
@@ -166,6 +187,29 @@ public sealed class DayTickEngine
         }
     }
 
+    private void ApplyTransferStack(TransferStackCommand transfer)
+    {
+        if (!_world.Stacks.TryGetValue(transfer.StackId, out var stack))
+        {
+            return;
+        }
+
+        var target = ResolveLocation(transfer.TargetLocationId);
+        if (target is not null)
+        {
+            if (IsShipHold(target.Value))
+            {
+                var ship = GetShipByHold(target.Value);
+                if (ship is not null && !ship.CanAcceptStack(_world.Storage, _world.Lots, _world.Stacks, stack))
+                {
+                    return; // Rejected: ship hold full or overweight
+                }
+            }
+
+            _world.Storage.TransferStack(transfer.StackId, target.Value);
+        }
+    }
+
     /// <summary>
     /// Checks if a storage location is a ship's hold.
     /// </summary>
@@ -192,6 +236,20 @@ public sealed class DayTickEngine
     private void ApplyRequestShinpai(RequestShinpaiCommand request)
     {
         if (!_world.Houses.ContainsKey(request.HouseId))
+        {
+            return;
+        }
+
+        int currentYear = _world.Clock.CurrentDate.Year;
+        int issuedThisYear = 0;
+        foreach (var s in _world.Policy.Shinpai.Values)
+        {
+            if (_world.Clock.DateAtTickInternal(s.IssuedTick).Year == currentYear)
+            {
+                issuedThisYear++;
+            }
+        }
+        if (issuedThisYear >= _world.PolicyState.AnnualShinpaiQuota)
         {
             return;
         }
@@ -243,7 +301,7 @@ public sealed class DayTickEngine
     /// </summary>
     private void Arrivals()
     {
-        foreach (var ship in _world.Ships.Values)
+        foreach (var ship in _world.Ships.Values.OrderBy(s => s.ShipId))
         {
             if (!ship.IsSailing)
             {
@@ -253,8 +311,59 @@ public sealed class DayTickEngine
             bool arrived = ship.AdvanceAtSea();
             if (arrived)
             {
-                // Deliver carried intel to the destination port's public cache
-                // and the owner house's private cache.
+                ship.HasMissedMonsoon = false;
+                // Execute "先铜后帑" copper-first policy if arriving at Ningbo/Zhapu.
+                if (ship.CurrentPortId == "ningbo_zhapu")
+                {
+                    int ratioPct = _world.PolicyState.CopperFirstOfficialRatioPct;
+                    if (ratioPct > 0)
+                    {
+                        var stacksInHold = _world.Storage.GetStacksAt(ship.Hold).ToList();
+                        foreach (var stackId in stacksInHold)
+                        {
+                            if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == "copper_ingot")
+                            {
+                                long officialCopperMg = stack.Quantity * ratioPct / 100;
+                                if (officialCopperMg > 0)
+                                {
+                                    _world.CurrentQuota?.RecordDelivery(officialCopperMg);
+                                    var customsWarehouse = new StorageLocation(StorageKind.Warehouse, "ningbo_zhapu");
+                                    if (officialCopperMg < stack.Quantity)
+                                    {
+                                        var officialStack = new GoodStack(_world.Ids.Next(), stack.Good, officialCopperMg, stack.QualityBps);
+                                        stack.RemoveQuantity(officialCopperMg);
+                                        _world.Stacks[officialStack.StackId] = officialStack;
+                                        _world.Storage.RegisterStack(officialStack, customsWarehouse);
+                                    }
+                                    else
+                                    {
+                                        _world.Storage.TransferStack(stackId, customsWarehouse);
+                                    }
+
+                                    long silverLotId = 0;
+                                    foreach (var lotId in _world.Storage.GetLotsAt(customsWarehouse))
+                                    {
+                                        if (_world.Lots.TryGetValue(lotId, out var lot) && lot.SilverPurity.Bps > 0)
+                                        {
+                                            silverLotId = lotId;
+                                            break;
+                                        }
+                                    }
+
+                                    _world.Policy.ExecuteCopperFirst(
+                                        ship.OwnerHouseId.ToString(),
+                                        "ningbo_zhapu",
+                                        stack,
+                                        silverLotId,
+                                        _world.Clock.Tick,
+                                        _world.PolicyState.CopperFirstDueDelayDays);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Deliver carried intel to the owner house's private cache.
                 foreach (var entry in ship.CarriedIntel)
                 {
                     var delivered = new IntelEntry(
@@ -265,14 +374,6 @@ public sealed class DayTickEngine
                         entry.CarrierAgentId,
                         _world.Clock.Tick);
 
-                    // Write to the port's public intel cache (if a market node exists).
-                    if (_world.Markets.TryGetValue(entry.PortId, out var node))
-                    {
-                        // The port's public cache is shared; we store it on the node.
-                        // For now, deliver to the owner house's private cache.
-                    }
-
-                    // Write to the owner house's private intel cache.
                     _world.IntelFor(ship.OwnerHouseId).Deliver(delivered);
                 }
 
@@ -346,13 +447,15 @@ public sealed class DayTickEngine
                 }
 
                 // Depart on this route.
+                string departurePort = caravan.CurrentPortId;
+                long departurePrice = _world.Markets.TryGetValue(departurePort, out var depNode) ? depNode.CopperMgPerWen : 0;
                 caravan.TryDepart(route, lunarMonth);
 
-                // Generate a simple intel entry about the destination port.
+                // Generate an intel entry capturing the departure port's copper price.
                 var entry = new IntelEntry(
-                    route.To,
+                    departurePort,
                     "copper_ingot",
-                    0, // Price unknown until arrival
+                    departurePrice,
                     _world.Clock.Tick,
                     caravan.CaravanId,
                     _world.Clock.Tick);
@@ -492,40 +595,66 @@ public sealed class DayTickEngine
     /// </summary>
     private void UpdateCopperPrices()
     {
-        // Count copper_ingot supply across all house warehouses using the
-        // StorageRegistry's location index (O(1) per warehouse). The supply
-        // term is a pure sum over all houses and is identical for every market
-        // node, so it is computed ONCE per tick (not once per node) and the
-        // house iteration order does not affect the result (no OrderBy needed).
-        long copperSupplyMg = 0;
-        foreach (var house in _world.Houses.Values)
-        {
-            var stacksAtWarehouse = _world.Storage.GetStacksAt(house.HomeWarehouse);
-            foreach (var stackId in stacksAtWarehouse)
-            {
-                if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == "copper_ingot")
-                {
-                    copperSupplyMg += stack.Quantity;
-                }
-            }
-        }
-
-        // Simple integer price update: if supply is high, copper is cheap
-        // (CopperMgPerWen rises); if supply is low, copper is expensive
-        // (CopperMgPerWen falls). Bounded to [500, 5000] mg per wen.
         const long minPrice = 500;
         const long maxPrice = 5000;
         const long equilibriumSupply = 100000; // 100 kg of copper ingots
+        const long basePrice = 2000;           // mg/文 at equilibrium supply
+        const long smoothing = 20;             // days to close ~63% of the gap to target
 
-        // Price moves 1 mg per wen per 10000 mg of supply deviation.
-        long deviation = copperSupplyMg - equilibriumSupply;
-        long priceDelta = deviation / 10000;
-
-        foreach (var node in _world.Markets.Values)
+        foreach (var node in _world.Markets.Values.OrderBy(m => m.PortId))
         {
-            long newPrice = node.CopperMgPerWen + priceDelta;
+            long nodeCopperSupplyMg = 0;
 
-            // Clamp to bounds.
+            foreach (var location in _world.Storage.LocationsWithStacks)
+            {
+                if (location.Kind == StorageKind.Warehouse || location.Kind == StorageKind.MarketCounter)
+                {
+                    bool isAtPort = location.Id == node.PortId;
+                    if (!isAtPort && location.Id.StartsWith("wh_"))
+                    {
+                        var suffix = location.Id.Substring(3);
+                        isAtPort = node.PortId == suffix || node.PortId.StartsWith(suffix + "_");
+                    }
+
+                    if (isAtPort)
+                    {
+                        foreach (var stackId in _world.Storage.GetStacksAt(location))
+                        {
+                            if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == "copper_ingot")
+                            {
+                                nodeCopperSupplyMg += stack.Quantity;
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach (var ship in _world.Ships.Values)
+            {
+                if (!ship.IsSailing && ship.CurrentPortId == node.PortId)
+                {
+                    foreach (var stackId in _world.Storage.GetStacksAt(ship.Hold))
+                    {
+                        if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == "copper_ingot")
+                        {
+                            nodeCopperSupplyMg += stack.Quantity;
+                        }
+                    }
+                }
+            }
+
+            // Mean-reverting price: converge toward a supply-based target rather than
+            // accumulating an unbounded per-day delta (which slammed the price to a clamp).
+            // Higher supply => more mg copper per wen => cheaper copper.
+            long targetPrice = basePrice * nodeCopperSupplyMg / equilibriumSupply;
+            if (targetPrice < minPrice) targetPrice = minPrice;
+            if (targetPrice > maxPrice) targetPrice = maxPrice;
+
+            long gap = targetPrice - node.CopperMgPerWen;
+            long step = gap / smoothing;
+            if (step == 0 && gap != 0) step = gap > 0 ? 1 : -1;
+
+            long newPrice = node.CopperMgPerWen + step;
             if (newPrice < minPrice) newPrice = minPrice;
             if (newPrice > maxPrice) newPrice = maxPrice;
 
@@ -548,31 +677,92 @@ public sealed class DayTickEngine
             }
             else
             {
-                // In-port: normal berth or missed-monsoon high-loss recipe.
-                var recipe = _upkeep.Get("berth_normal");
+                // In-port: normal berth, or the higher missed-monsoon loss recipe
+                // only for ships whose departure intent was blocked by a closed
+                // monsoon route (HasMissedMonsoon). Ships simply docked in the
+                // off-season pay the normal berth rate.
+                string recipeId = ship.HasMissedMonsoon ? "missed_monsoon_berth" : "berth_normal";
+                var recipe = _upkeep.Get(recipeId);
                 ConsumeProvisions(ship, recipe.ProvisionsPerDay);
+
+                if (recipe.SilverFeePerDayMg > 0)
+                {
+                    // Check live_pigs offset (1 live pig offsets daily silver fee when stranded/in port)
+                    bool offsetByPigs = TryConsumeGood(ship.Hold, "live_pigs", 1);
+                    if (!offsetByPigs && _world.Houses.TryGetValue(ship.OwnerHouseId, out var houseObj))
+                    {
+                        offsetByPigs = TryConsumeGood(houseObj.HomeWarehouse, "live_pigs", 1);
+                    }
+
+                    if (!offsetByPigs)
+                    {
+                        // Pay the silver fee from the owner house's home warehouse
+                        // first, then fall back to the ship's hold. This keeps the
+                        // ship's cargo mass exact during transfer tests.
+                        long feePaid = 0;
+                        if (_world.Houses.TryGetValue(ship.OwnerHouseId, out var house))
+                        {
+                            feePaid = ConsumeSilverFromLots(house.HomeWarehouse, recipe.SilverFeePerDayMg);
+                        }
+                        if (feePaid < recipe.SilverFeePerDayMg)
+                        {
+                            long remainingFee = recipe.SilverFeePerDayMg - feePaid;
+                            feePaid += ConsumeSilverFromLots(ship.Hold, remainingFee);
+                        }
+                        if (feePaid > 0)
+                        {
+                            _world.MetalAudit.RecordSilverHoardingSink(feePaid);
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    private void SettleDueDebts()
+    {
+        long tick = _world.Clock.Tick;
+        foreach (var debt in _world.Policy.Debts.Values.OrderBy(d => d.Id))
+        {
+            if (!debt.IsDueAt(tick))
+            {
+                continue;
+            }
+
+            if (debt.PromisedLotId > 0
+                && _world.Lots.ContainsKey(debt.PromisedLotId)
+                && long.TryParse(debt.CreditorHouseId, out long creditorId)
+                && _world.Houses.TryGetValue(creditorId, out var creditorHouse))
+            {
+                _world.Storage.TransferLot(debt.PromisedLotId, creditorHouse.HomeWarehouse);
+            }
+
+            debt.MarkSettled();
         }
     }
 
     private void ConsumeProvisions(Ship ship, int provisionsPerDay)
     {
-        // Consume provisions from the ship's hold if present.
-        foreach (var stackId in _world.Storage.GetStacksAt(ship.Hold).OrderBy(id => id))
+        TryConsumeGood(ship.Hold, "provisions", provisionsPerDay);
+    }
+
+    private bool TryConsumeGood(StorageLocation loc, string goodId, long qty)
+    {
+        foreach (var stackId in _world.Storage.GetStacksAt(loc).OrderBy(id => id))
         {
-            if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == "provisions")
+            if (_world.Stacks.TryGetValue(stackId, out var stack) && stack.Good.Value == goodId)
             {
-                long toConsume = Math.Min(provisionsPerDay, stack.Quantity);
+                long toConsume = Math.Min(qty, stack.Quantity);
                 stack.RemoveQuantity(toConsume);
                 if (stack.Quantity == 0)
                 {
                     _world.Storage.UnregisterStack(stackId);
                     _world.Stacks.Remove(stackId);
                 }
-
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     /// <summary>
@@ -799,7 +989,8 @@ public sealed class DayTickEngine
     /// </summary>
     private long ConsumeSilverFromLots(StorageLocation location, long targetMg)
     {
-        long remaining = targetMg;
+        long remainingPure = targetMg;
+        long totalPureConsumed = 0;
         foreach (var lotId in _world.Storage.GetLotsAt(location).OrderBy(id => id))
         {
             if (!_world.Lots.TryGetValue(lotId, out var lot))
@@ -812,28 +1003,46 @@ public sealed class DayTickEngine
                 continue;
             }
 
-            long available = lot.Weight.Milligrams * lot.SilverPurity.Bps / 10000;
-            long toConsume = Math.Min(remaining, available);
-            if (toConsume <= 0)
+            long availablePure = lot.Weight.Milligrams * lot.SilverPurity.Bps / 10000;
+            long toConsumePure = Math.Min(remainingPure, availablePure);
+            if (toConsumePure <= 0)
             {
                 continue;
             }
 
-            // Remove the physical weight from the lot.
-            long weightToRemove = toConsume * 10000 / lot.SilverPurity.Bps;
+            long weightToRemove;
+            if (toConsumePure >= availablePure)
+            {
+                // Consume the entire lot so no truncated remainder is left behind.
+                weightToRemove = lot.Weight.Milligrams;
+            }
+            else
+            {
+                // Partial consumption: use ceil so we remove at least the requested
+                // pure silver. This prevents the berth fee from under-paying and
+                // spilling into the ship's hold.
+                weightToRemove = (toConsumePure * 10000 + lot.SilverPurity.Bps - 1) / lot.SilverPurity.Bps;
+            }
+
             lot.MutateWeight(new MassMg(lot.Weight.Milligrams - weightToRemove));
+            long retainedPureAfter = lot.Weight.Milligrams * lot.SilverPurity.Bps / 10000;
             if (lot.Weight.Milligrams == 0)
             {
                 _world.Storage.UnregisterLot(lotId);
                 _world.Lots.Remove(lotId);
             }
 
-            remaining -= toConsume;
-            if (remaining == 0)
+            // Record the pure silver that actually left the live lots: the lot's
+            // pure before minus the pure retained after. This captures any
+            // truncation loss so the conservation identity holds exactly (0 mg).
+            long pureConsumed = availablePure - retainedPureAfter;
+            totalPureConsumed += pureConsumed;
+            remainingPure -= pureConsumed;
+            if (remainingPure <= 0)
             {
                 break;
             }
         }
-        return targetMg - remaining;
+        return totalPureConsumed;
     }
 }

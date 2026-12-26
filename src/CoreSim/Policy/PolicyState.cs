@@ -24,17 +24,17 @@ public sealed class PolicyState
     public int SilkExportTaxBps { get; set; } = 200; // 2% base
 
     // --- Currency minting rules (referenced by CurrencyDefinition but can be overridden) ---
-    public int QingStandardCashWeightMg { get; set; } = 14000; // 1.4 qian = 14g (1684: 10g, 1702: 14g)
+    public int QingStandardCashWeightMg { get; set; } = 5222; // 1.4 qian = 5222mg (1684: 3730mg/1.0 qian, 1702: 5222mg/1.4 qian)
     public int PrivateMeltWedgeBpsOverride { get; set; } = -1; // -1 = use currency def
     public int PrivateMintWedgeBpsOverride { get; set; } = -1;
 
     // --- Japanese currency mutations ---
-    public int KanEiSilverPurityBpsOverride { get; set; } = -1; // 1695: 6400 bps
+    public int GenrokuChoginSilverPurityBpsOverride { get; set; } = -1; // 1695: 6400 bps (Genroku Chogin 64% silver)
     public int HoeiSilverPurityBpsOverride { get; set; } = -1; // 1711: 2000 bps
     public int HoeiCopperPurityBpsOverride { get; set; } = -1; // 1711: 8000 bps
 
     // --- Qing currency mutations ---
-    public int QianlongTinBpsOverride { get; set; } = -1; // 1740: 2000 bps (2% tin)
+    public int QianlongTinBpsOverride { get; set; } = -1; // 1740: 200 bps (2% tin)
     public int QianlongPrivateMeltWedgeBpsOverride { get; set; } = -1; // 1740: 1200 bps
 
     // --- Event flags for one-time mutations ---
@@ -49,10 +49,10 @@ public sealed class PolicyState
         CopperFirstDueDelayDays = 360;
         JiangnanTradeFrictionBps = 500;
         SilkExportTaxBps = 200;
-        QingStandardCashWeightMg = 14000;
+        QingStandardCashWeightMg = 5222;
         PrivateMeltWedgeBpsOverride = -1;
         PrivateMintWedgeBpsOverride = -1;
-        KanEiSilverPurityBpsOverride = -1;
+        GenrokuChoginSilverPurityBpsOverride = -1;
         HoeiSilverPurityBpsOverride = -1;
         HoeiCopperPurityBpsOverride = -1;
         QianlongTinBpsOverride = -1;

@@ -1,8 +1,7 @@
-[gd_resource type="SystemFont" format=3 uid://chinese_font_fallback]
+[gd_resource type="SystemFont" format=3]
 
 [resource]
-font_name = "Microsoft YaHei"
-fallbacks = [ "PingFang SC", "Noto Sans CJK SC", "SimHei" ]
+font_names = PackedStringArray("Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimHei", "WenQuanYi Micro Hei")
 size = 16
 antialiased = true
 multichannel_signed_distance_field = false

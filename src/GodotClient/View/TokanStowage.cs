@@ -20,6 +20,7 @@ public partial class TokanStowage : VBoxContainer
     private Label _nagasakiWarning = null!;
     private GridContainer _shipGrid = null!;
     private GridContainer _warehouseGrid = null!;
+    private Label _warehouseLabel = null!;
     private Label _status = null!;
 
     // Xuan paper / ink-wash palette
@@ -72,9 +73,9 @@ public partial class TokanStowage : VBoxContainer
         _shipGrid = new GridContainer { Columns = 2 };
         AddChild(_shipGrid);
 
-        var whLabel = new Label { Text = "宁波仓库" };
-        whLabel.AddThemeColorOverride("font_color", InkPrimary);
-        AddChild(whLabel);
+        _warehouseLabel = new Label { Text = "宁波仓库" };
+        _warehouseLabel.AddThemeColorOverride("font_color", InkPrimary);
+        AddChild(_warehouseLabel);
         _warehouseGrid = new GridContainer { Columns = 2 };
         AddChild(_warehouseGrid);
 
@@ -138,33 +139,37 @@ public partial class TokanStowage : VBoxContainer
             }
         }
 
+        string currentPortId = ship?.CurrentPortId ?? "ningbo";
+        string warehouseId = currentPortId == "nagasaki" ? "wh_nagasaki" : "wh_ningbo";
+        _warehouseLabel.Text = currentPortId == "nagasaki" ? "长崎唐馆仓库" : "宁波仓库";
+
         // Lots in ship hold
         foreach (var lot in _snapshot.Lots.Where(l => l.LocationId == "hold_ship"))
         {
-            AddLotCard(_shipGrid, lot, isInShip: true);
+            AddLotCard(_shipGrid, lot, isInShip: true, warehouseId);
         }
         // Stacks in ship hold
         foreach (var stack in _snapshot.Stacks.Where(s => s.LocationId == "hold_ship"))
         {
-            AddStackCard(_shipGrid, stack, isInShip: true);
+            AddStackCard(_shipGrid, stack, isInShip: true, warehouseId);
         }
 
         // Lots in warehouse
-        foreach (var lot in _snapshot.Lots.Where(l => l.LocationId == "wh_ningbo"))
+        foreach (var lot in _snapshot.Lots.Where(l => l.LocationId == warehouseId))
         {
-            AddLotCard(_warehouseGrid, lot, isInShip: false);
+            AddLotCard(_warehouseGrid, lot, isInShip: false, warehouseId);
         }
         // Stacks in warehouse
-        foreach (var stack in _snapshot.Stacks.Where(s => s.LocationId == "wh_ningbo"))
+        foreach (var stack in _snapshot.Stacks.Where(s => s.LocationId == warehouseId))
         {
-            AddStackCard(_warehouseGrid, stack, isInShip: false);
+            AddStackCard(_warehouseGrid, stack, isInShip: false, warehouseId);
         }
 
-        _status.Text = "点击批次卡片上的「装入船舱 / 卸至仓库」按钮即可一键双向配载。";
+        _status.Text = "点击批次/货物卡片上的「装入船舱 / 卸至仓库」按钮即可一键双向配载。";
     }
 
     /// <summary>Builds a color-coded stowage card for a currency lot with a 1-click dual-way transfer button.</summary>
-    private void AddLotCard(GridContainer grid, LotDto lot, bool isInShip)
+    private void AddLotCard(GridContainer grid, LotDto lot, bool isInShip, string warehouseId)
     {
         // Color-code by dominant metal: copper lots green, silver lots grey.
         Color accent = lot.CopperPurityBps >= lot.SilverPurityBps ? CopperGreen : SilverGrey;
@@ -182,13 +187,13 @@ public partial class TokanStowage : VBoxContainer
         };
         button.AddThemeColorOverride("font_color", InkPrimary);
         long lotId = lot.LotId;
-        string target = isInShip ? "wh_ningbo" : "hold_ship";
+        string target = isInShip ? warehouseId : "hold_ship";
         button.Pressed += () => TransferLot(lotId, target);
         grid.AddChild(button);
     }
 
-    /// <summary>Builds a color-coded stowage card for a good stack (silk, pigs, sea cucumber, provisions).</summary>
-    private void AddStackCard(GridContainer grid, GoodStackDto stack, bool isInShip)
+    /// <summary>Builds a color-coded stowage card for a good stack with a 1-click dual-way transfer button.</summary>
+    private void AddStackCard(GridContainer grid, GoodStackDto stack, bool isInShip, string warehouseId)
     {
         Color accent = GoodAccent(stack.GoodId);
         string text = $"#{stack.StackId} {stack.GoodName} x{stack.Quantity} (质{stack.QualityBps / 100.0:0.0}%)";
@@ -196,11 +201,16 @@ public partial class TokanStowage : VBoxContainer
         var card = MakeCard(text, accent);
         grid.AddChild(card);
 
-        // Stacks are managed via market orders (Task 3b); show a read-only label here.
-        var note = new Label { Text = isInShip ? "在舱·经市易调配" : "在库·经市易调配" };
-        note.AddThemeColorOverride("font_color", InkSecondary);
-        note.CustomMinimumSize = new Vector2(0, 28);
-        grid.AddChild(note);
+        var button = new Button
+        {
+            Text = isInShip ? "卸至仓库" : "装入船舱",
+            CustomMinimumSize = new Vector2(0, 28),
+        };
+        button.AddThemeColorOverride("font_color", InkPrimary);
+        long stackId = stack.StackId;
+        string target = isInShip ? warehouseId : "hold_ship";
+        button.Pressed += () => TransferStack(stackId, target);
+        grid.AddChild(button);
     }
 
     private static PanelContainer MakeCard(string text, Color accent)
@@ -239,7 +249,7 @@ public partial class TokanStowage : VBoxContainer
 
     private static Color GoodAccent(string goodId) => goodId switch
     {
-        "silk" => Vermilion,
+        "raw_silk" => Vermilion,
         "live_pigs" => new Color(0.35f, 0.55f, 0.30f),
         "sea_cucumber" => OceanNavy,
         "provisions" => Amber,
@@ -256,6 +266,19 @@ public partial class TokanStowage : VBoxContainer
         else
         {
             _status.Text = $"已入队转移批次 #{lotId} → {targetLocationId}";
+        }
+    }
+
+    private void TransferStack(long stackId, string targetLocationId)
+    {
+        string? err = _bridge.EnqueueTransferStack(stackId, targetLocationId);
+        if (err is not null)
+        {
+            _status.Text = $"转移失败：{err}";
+        }
+        else
+        {
+            _status.Text = $"已入队转移货物 #{stackId} → {targetLocationId}";
         }
     }
 

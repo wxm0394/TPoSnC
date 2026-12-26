@@ -32,7 +32,7 @@
       "silverHoardingMultiplier": 0.7,
       "notes": "1684年清廷弛海禁，设四大海关（粤闽浙江），海外贸易激增。",
       "policyMutations": [
-        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 10000 },
+        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 3730 },
         { "targetProperty": "JiangnanTradeFrictionBps", "operation": "add", "value": -200 }
       ]
     },
@@ -84,9 +84,9 @@
       "silverInflowMultiplier": 1.0,
       "copperConsumptionMultiplier": 1.0,
       "silverHoardingMultiplier": 1.0,
-      "notes": "1695年元禄改铸，寛永通宝银含量降至64%，铜钱品位下调，日本白银流出加速。",
+      "notes": "1695年元禄改铸，元禄丁银含银降至64%，日本白银流出加速。",
       "policyMutations": [
-        { "targetProperty": "KanEiSilverPurityBpsOverride", "operation": "set", "value": 6400 }
+        { "targetProperty": "GenrokuChoginSilverPurityBpsOverride", "operation": "set", "value": 6400 }
       ]
     },
     {
@@ -102,9 +102,9 @@
       "silverInflowMultiplier": 1.0,
       "copperConsumptionMultiplier": 0.9,
       "silverHoardingMultiplier": 0.9,
-      "notes": "1702年清廷恢复制钱重量至1.4钱（14g），私铸打击，铜价回落。",
+      "notes": "1702年清廷恢复制钱重量至1.4钱（5.222g），私铸打击，铜价回落。",
       "policyMutations": [
-        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 14000 },
+        { "targetProperty": "QingStandardCashWeightMg", "operation": "set", "value": 5222 },
         { "targetProperty": "PrivateMeltWedgeBpsOverride", "operation": "set", "value": 800 },
         { "targetProperty": "PrivateMintWedgeBpsOverride", "operation": "set", "value": 1000 }
       ]
@@ -171,15 +171,16 @@
       "durationMonths": 240,
       "kind": "trade_regulation",
       "severity": 0.5,
-      "affectedPorts": ["canton_macau", "ningbo_zhapu", "manila"],
+      "affectedPorts": ["nagasaki"],
       "copperInflowMultiplier": 1.1,
       "silverInflowMultiplier": 1.2,
       "copperConsumptionMultiplier": 1.0,
       "silverHoardingMultiplier": 0.9,
-      "notes": "1715年海舶互市新例，广州设行商垄断，规定铜进口须以海产品易货，限制白银外流。",
+      "notes": "1715年日本新井白石正德新例（长崎限船30艘、铜上限、俵物代物替）。",
       "policyMutations": [
         { "targetProperty": "RequireSeafoodBarterForCopper", "operation": "set", "value": true },
-        { "targetProperty": "SilkExportTaxBps", "operation": "set", "value": 500 }
+        { "targetProperty": "SilkExportTaxBps", "operation": "set", "value": 500 },
+        { "targetProperty": "AnnualShinpaiQuota", "operation": "set", "value": 30 }
       ]
     },
     {
@@ -229,7 +230,7 @@
       "silverHoardingMultiplier": 1.0,
       "notes": "1740年乾隆青钱加锡2%，制钱重量维持1.4钱，私销熔毁楔度提高。",
       "policyMutations": [
-        { "targetProperty": "QianlongTinBpsOverride", "operation": "set", "value": 2000 },
+        { "targetProperty": "QianlongTinBpsOverride", "operation": "set", "value": 200 },
         { "targetProperty": "QianlongPrivateMeltWedgeBpsOverride", "operation": "set", "value": 1200 }
       ]
     },

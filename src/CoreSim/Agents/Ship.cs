@@ -29,6 +29,12 @@ public sealed class Ship
     public bool IsSailing => CurrentEdge is not null;
 
     /// <summary>
+    /// Indicates whether the ship attempted to depart but failed because the outbound
+    /// monsoon route was closed. When true, the ship pays the higher missed-monsoon berth rate.
+    /// </summary>
+    public bool HasMissedMonsoon { get; set; }
+
+    /// <summary>
     /// Intelligence packets carried by this ship while at sea. Delivered to the
     /// destination port and owner house on arrival (day-tick step 3).
     /// </summary>
