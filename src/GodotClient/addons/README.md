@@ -1,18 +1,17 @@
-# GodotClient 插件预留位
+# GodotClient Reserved Addon Slots
 
-本目录为 ARCHITECTURE.md §9 规定的四个开源插件预留位。当前均为空占位（仅 `.gitkeep`），
-待后续接入。**插件禁止引用成为第二套账本**：它们不保存「玩家有多少钱」，只做表现与输入。
+This directory reserves space for the four open-source addons specified in `ARCHITECTURE.md` §9. All directories are currently empty placeholders (`.gitkeep` only) pending integration. **Addons must never become a second ledger**: they do not store how much money the player has—only presentation and input.
 
-| 目录 | 用途 | 边界 |
+| Directory | Purpose | Boundary |
 |------|------|------|
-| `inventory-system/` | 唐馆配载（2.5D）格子表现 | 拖拽只生成 `TransferLot` / 配载命令，不直接改批次结构 |
-| `tau-plot/` | 双 Y 轴折线（银钱比价） | 序列点来自情报或当地快照的鉴定，点上带 `Tick`；远方序列允许断档和滞后 |
-| `godot-statecharts/` | 政策权威与视图状态机镜像 | 只镜像玩家看得见的状态，选择变成命令（呈请、领牌、违例）；与核心不一致时以核心为准 |
-| `godot_dialogue_manager/` | 经世策论与通事交涉台词 | 对话结束时唯一经济后果是入队命令；对话变量禁止携带可花费的金钱 |
+| `inventory-system/` | Tokan stowage (2.5D) grid visuals | Dragging emits `TransferLot` / stowage commands only; never mutates lot structures directly |
+| `tau-plot/` | Dual Y-axis chart (silver/copper ratio) | Series points come from intel or local snapshot appraisals tagged with `Tick`; remote series may have gaps and lag |
+| `godot-statecharts/` | View mirror for authoritative policy state | Mirrors player-visible state only; choices emit commands (petition, permit, violation); core always wins on mismatch |
+| `godot_dialogue_manager/` | Statecraft treatises & interpreter dialogue | Sole economic consequence is enqueuing commands; dialogue variables must never hold spendable money |
 
-## 接入约定
+## Integration Rules
 
-- 插件脚本**不得** `using SilverCopper.CoreSim.*`；只能消费 `Bridge/` 暴露的 DTO。
-- 插件不得持有可花费余额；所有经济后果通过 `SimulationBridge` 的命令方法入队。
-- 视图状态与核心状态不一致时，以核心为准，视图在下一帧快照里改正。
-- 先铜后帑的比例、兑付延迟和青钱楔子都在 `data/policy/` 与 `data/currencies/`，不写在状态图脚本变量里。
+- Addon scripts **must not** `using SilverCopper.CoreSim.*`; consume only DTOs exposed by `Bridge/`.
+- Addons must not hold spendable balances; all economic effects enqueue through `SimulationBridge`.
+- If view state diverges from core state, core is authoritative and the view self-corrects on the next snapshot.
+- Copper-before-silver ratios, settlement delays, and blue-cash wedges live in `data/policy/` and `data/currencies/`, never in statechart variables.
