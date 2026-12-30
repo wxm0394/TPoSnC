@@ -548,13 +548,15 @@ public partial class SimulationBridge : Node
         var wealthIdeology = BuildWealthIdeology();
         var availableMemorials = BuildAvailableMemorials();
         var debtContracts = BuildDebtContracts();
+        var policy = BuildPolicySnapshot();
 
         var snapshot = new WorldSnapshotDto(
             clock, prices, lots, stacks, routes, ships,
             _eventLog.ToList(), crisisBanners, copperAudit, silverAudit,
             playerIdentity, currentQuota, reputation, wealthIdeology, availableMemorials,
             debtContracts,
-            _isEndgame);
+            _isEndgame,
+            policy);
 
         LatestSnapshot = snapshot;
         CaptureQuarterlySnapshotIfNeeded();
@@ -734,6 +736,24 @@ public partial class SimulationBridge : Node
         }
 
         return result;
+    }
+
+    private PolicySnapshotDto BuildPolicySnapshot()
+    {
+        var ps = _world.PolicyState;
+        var ma = _world.MetalAudit;
+        return new PolicySnapshotDto(
+            ps.AnnualShinpaiQuota,
+            ps.NagasakiCopperExportCapMg,
+            ps.RequireSeafoodBarterForCopper,
+            ps.CopperFirstOfficialRatioPct,
+            ps.QingStandardCashWeightMg,
+            ps.GenrokuChoginSilverPurityBpsOverride,
+            ps.HoeiSilverPurityBpsOverride,
+            ps.QianlongTinBpsOverride,
+            ps.QianlongPrivateMeltWedgeBpsOverride,
+            ma.CopperMeltFireLossMg,
+            ma.CopperMintLossMg);
     }
 
     private List<CrisisBannerDto> BuildCrisisBanners()

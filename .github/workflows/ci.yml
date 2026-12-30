@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/CoreSim.Tests/SilverCopper.CoreSim.Tests.csproj
+
+      - name: Build CoreSim + Tests
+        run: dotnet build src/CoreSim.Tests/SilverCopper.CoreSim.Tests.csproj --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test src/CoreSim.Tests/SilverCopper.CoreSim.Tests.csproj --no-build --configuration Release --logger "console;verbosity=normal"

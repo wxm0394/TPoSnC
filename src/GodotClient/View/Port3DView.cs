@@ -27,10 +27,12 @@ public partial class Port3DView : SubViewportContainer
     private bool _dragging;
     private Vector2 _lastMouse;
     private string _currentPortId = "nagasaki";
+    private string? _lastShipPortId;
     private bool _isExpanded;
 
     private OptionButton _portOption = null!;
     private Button _expandButton = null!;
+    private Label _statusLabel = null!;
 
     private static readonly (string Id, string Name)[] Ports = new[]
     {
@@ -72,7 +74,7 @@ public partial class Port3DView : SubViewportContainer
         var topBar = new HBoxContainer
         {
             Position = new Vector2(10, 10),
-            CustomMinimumSize = new Vector2(400, 32),
+            CustomMinimumSize = new Vector2(600, 32),
         };
         topBar.MouseFilter = MouseFilterEnum.Pass;
         overlay.AddChild(topBar);
@@ -98,6 +100,15 @@ public partial class Port3DView : SubViewportContainer
             EmitSignal(SignalName.ToggleExpand, _isExpanded);
         };
         topBar.AddChild(_expandButton);
+
+        // Status badge overlay label (V1.2 Live World)
+        _statusLabel = new Label
+        {
+            Text = "【3D 实时联动】就绪",
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _statusLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.90f, 0.75f));
+        topBar.AddChild(_statusLabel);
 
         // Connect bridge if present
         var bridge = GetTree()?.Root?.GetNodeOrNull<Bridge.SimulationBridge>("SimulationBridge");
@@ -130,14 +141,55 @@ public partial class Port3DView : SubViewportContainer
 
     private void OnSnapshot(Bridge.WorldSnapshotDto snapshot)
     {
+        // Item 6: track _lastShipPortId so player's manual port selection in dropdown
+        // is NOT overridden on every daily tick. Only auto-switch when the ship moves to a new port.
         if (snapshot.Ships.Count > 0)
         {
             var ship = snapshot.Ships[0];
-            if (!string.IsNullOrEmpty(ship.CurrentPortId) && ship.CurrentPortId != _currentPortId)
+            if (!string.IsNullOrEmpty(ship.CurrentPortId) && ship.CurrentPortId != _lastShipPortId)
             {
+                _lastShipPortId = ship.CurrentPortId;
                 LoadPort(ship.CurrentPortId);
             }
         }
+
+        // Forward snapshot to 3D manager for live-world linkage (Tasks 2-5)
+        _world.ApplySnapshot(snapshot);
+
+        // Item 6: Status bar layout: 吃水 XX% | 炉灶: 燃/熄 | 岁限信牌 XX 艘 | 天气 (+ crisis)
+        int draftPct = 30;
+        if (snapshot.Ships.Count > 0 && snapshot.Ships[0].MaxCargoMassMg > 0)
+        {
+            draftPct = (int)Mathf.Clamp(
+                (float)snapshot.Ships[0].CurrentCargoMassMg * 100f / snapshot.Ships[0].MaxCargoMassMg,
+                0f,
+                100f
+            );
+        }
+
+        string furnaceText = _world.IsFurnaceActive ? "炉灶: 燃" : "炉灶: 熄";
+        int quota = snapshot.Policy?.AnnualShinpaiQuota ?? 30;
+
+        int month = snapshot.Clock?.Month ?? 1;
+        string weatherText;
+        if (month >= 4 && month <= 6)
+        {
+            weatherText = "4-6月西南季风";
+        }
+        else if (month >= 9 && month <= 11)
+        {
+            weatherText = "9-11月东北季风";
+        }
+        else
+        {
+            weatherText = "封航避风期";
+        }
+
+        string crisisText = snapshot.CrisisBanners != null && snapshot.CrisisBanners.Count > 0
+            ? $" | ⚠️ {snapshot.CrisisBanners[0].Name}"
+            : "";
+
+        _statusLabel.Text = $"吃水 {draftPct}% | {furnaceText} | 岁限信牌 {quota} 艘 | {weatherText}{crisisText}";
     }
 
     public void LoadPort(string portId)
@@ -152,6 +204,11 @@ public partial class Port3DView : SubViewportContainer
                 _portOption.Select(i);
                 break;
             }
+        }
+
+        if (_bridge?.LatestSnapshot != null)
+        {
+            _world.ApplySnapshot(_bridge.LatestSnapshot);
         }
     }
 

@@ -13,7 +13,9 @@ namespace SilverCopper.CoreSim.Simulation;
 
 /// <summary>
 /// The deterministic day-tick engine. Implements the fixed day-tick order
-/// (ARCHITECTURE.md §3). This milestone implements steps 1, 2, 3, and 7.
+/// (ARCHITECTURE.md §3). All eight steps are implemented: command
+/// application, clock advance, arrivals, recipes, market clearing,
+/// private mint/melt, upkeep, and event collection.
 /// </summary>
 public sealed class DayTickEngine
 {

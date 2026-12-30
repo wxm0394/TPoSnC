@@ -172,6 +172,22 @@ public sealed record DebtContractDto(
     bool IsOverdue);
 
 /// <summary>
+/// Read-only snapshot of current policy knobs and accumulated audit losses.
+/// </summary>
+public sealed record PolicySnapshotDto(
+    int AnnualShinpaiQuota,
+    long NagasakiCopperExportCapMg,
+    bool RequireSeafoodBarterForCopper,
+    int CopperFirstOfficialRatioPct,
+    int QingStandardCashWeightMg,
+    int GenrokuChoginSilverPurityBpsOverride,
+    int HoeiSilverPurityBpsOverride,
+    int QianlongTinBpsOverride,
+    int QianlongPrivateMeltWedgeBpsOverride,
+    long CumulativeMeltFireLossMg,
+    long CumulativeMintLossMg);
+
+/// <summary>
 /// The full read-only snapshot pushed to the view after each day tick. It is
 /// cropped by the player house's information-fog permission: remote ports only
 /// expose stale intel-cache entries, never live order-book prices.
@@ -193,4 +209,5 @@ public sealed record WorldSnapshotDto(
     WealthIdeologyDto WealthIdeology,
     IReadOnlyList<MemorialDto> AvailableMemorials,
     IReadOnlyList<DebtContractDto> DebtContracts,
-    bool IsEndgame);
+    bool IsEndgame,
+    PolicySnapshotDto Policy);
