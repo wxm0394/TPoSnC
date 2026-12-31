@@ -141,24 +141,29 @@ public partial class Port3DView : SubViewportContainer
 
     private void OnSnapshot(Bridge.WorldSnapshotDto snapshot)
     {
-        // Item 6: track _lastShipPortId so player's manual port selection in dropdown
-        // is NOT overridden on every daily tick. Only auto-switch when the ship moves to a new port.
-        if (snapshot.Ships.Count > 0)
+        if (snapshot is null)
+        {
+            return;
+        }
+
+        // Track _lastShipPortId so manual dropdown previews are not overridden on daily ticks.
+        if (snapshot.Ships is { Count: > 0 })
         {
             var ship = snapshot.Ships[0];
-            if (!string.IsNullOrEmpty(ship.CurrentPortId) && ship.CurrentPortId != _lastShipPortId)
+            if (!string.IsNullOrEmpty(ship.CurrentPortId)
+                && !string.Equals(ship.CurrentPortId, _lastShipPortId, System.StringComparison.OrdinalIgnoreCase))
             {
                 _lastShipPortId = ship.CurrentPortId;
                 LoadPort(ship.CurrentPortId);
             }
         }
 
-        // Forward snapshot to 3D manager for live-world linkage (Tasks 2-5)
+        // Forward snapshot to 3D manager for live-world linkage.
         _world.ApplySnapshot(snapshot);
 
-        // Item 6: Status bar layout: 吃水 XX% | 炉灶: 燃/熄 | 岁限信牌 XX 艘 | 天气 (+ crisis)
-        int draftPct = 30;
-        if (snapshot.Ships.Count > 0 && snapshot.Ships[0].MaxCargoMassMg > 0)
+        // Status bar layout: 吃水 XX% | 炉灶: 燃/熄 | 岁限信牌 XX 艘 | 天气 (+ crisis)
+        int draftPct = 0;
+        if (snapshot.Ships is { Count: > 0 } && snapshot.Ships[0].MaxCargoMassMg > 0)
         {
             draftPct = (int)Mathf.Clamp(
                 (float)snapshot.Ships[0].CurrentCargoMassMg * 100f / snapshot.Ships[0].MaxCargoMassMg,
@@ -169,23 +174,8 @@ public partial class Port3DView : SubViewportContainer
 
         string furnaceText = _world.IsFurnaceActive ? "炉灶: 燃" : "炉灶: 熄";
         int quota = snapshot.Policy?.AnnualShinpaiQuota ?? 30;
-
-        int month = snapshot.Clock?.Month ?? 1;
-        string weatherText;
-        if (month >= 4 && month <= 6)
-        {
-            weatherText = "4-6月西南季风";
-        }
-        else if (month >= 9 && month <= 11)
-        {
-            weatherText = "9-11月东北季风";
-        }
-        else
-        {
-            weatherText = "封航避风期";
-        }
-
-        string crisisText = snapshot.CrisisBanners != null && snapshot.CrisisBanners.Count > 0
+        string weatherText = snapshot.Presentation?.MonsoonLabel ?? "封航避风期";
+        string crisisText = snapshot.CrisisBanners is { Count: > 0 }
             ? $" | ⚠️ {snapshot.CrisisBanners[0].Name}"
             : "";
 

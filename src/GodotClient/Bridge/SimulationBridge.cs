@@ -549,6 +549,7 @@ public partial class SimulationBridge : Node
         var availableMemorials = BuildAvailableMemorials();
         var debtContracts = BuildDebtContracts();
         var policy = BuildPolicySnapshot();
+        var presentation = BuildPresentation(clock.Month, crisisBanners, lots, policy);
 
         var snapshot = new WorldSnapshotDto(
             clock, prices, lots, stacks, routes, ships,
@@ -556,7 +557,8 @@ public partial class SimulationBridge : Node
             playerIdentity, currentQuota, reputation, wealthIdeology, availableMemorials,
             debtContracts,
             _isEndgame,
-            policy);
+            policy,
+            presentation);
 
         LatestSnapshot = snapshot;
         CaptureQuarterlySnapshotIfNeeded();
@@ -754,6 +756,118 @@ public partial class SimulationBridge : Node
             ps.QianlongPrivateMeltWedgeBpsOverride,
             ma.CopperMeltFireLossMg,
             ma.CopperMintLossMg);
+    }
+
+    private static readonly Dictionary<string, string> PortDisplayNames = new(System.StringComparer.OrdinalIgnoreCase)
+    {
+        ["ningbo_zhapu"] = "宁波/乍浦",
+        ["nagasaki"] = "长崎",
+        ["manila"] = "马尼拉",
+        ["canton_macau"] = "广州/澳门",
+        ["kyakhta"] = "恰克图",
+        ["ryukyu_annam"] = "琉球/安南",
+    };
+
+    private static readonly Dictionary<string, HashSet<string>> PortWarehouseIds = new(System.StringComparer.OrdinalIgnoreCase)
+    {
+        ["ningbo_zhapu"] = new(System.StringComparer.OrdinalIgnoreCase) { "ningbo_zhapu", "wh_ningbo", "wh_ningbo_zhapu", "customs_ningbo", "ningbo_warehouse" },
+        ["nagasaki"] = new(System.StringComparer.OrdinalIgnoreCase) { "nagasaki", "wh_nagasaki", "nagasaki_warehouse" },
+        ["manila"] = new(System.StringComparer.OrdinalIgnoreCase) { "manila", "wh_manila", "manila_warehouse" },
+        ["canton_macau"] = new(System.StringComparer.OrdinalIgnoreCase) { "canton_macau", "wh_canton", "wh_canton_macau", "wh_macau", "canton_warehouse" },
+        ["kyakhta"] = new(System.StringComparer.OrdinalIgnoreCase) { "kyakhta", "wh_kyakhta", "kyakhta_warehouse" },
+        ["ryukyu_annam"] = new(System.StringComparer.OrdinalIgnoreCase) { "ryukyu_annam", "wh_ryukyu", "wh_ryukyu_annam", "wh_annam", "ryukyu_warehouse" },
+    };
+
+    private WorldPresentationDto BuildPresentation(
+        int lunarMonth,
+        IReadOnlyList<CrisisBannerDto> crisisBanners,
+        IReadOnlyList<LotDto> lots,
+        PolicySnapshotDto policy)
+    {
+        bool summerSW = _monsoon.All.Any(r => r.Id == "ningbo_to_nagasaki" && r.IsOpenInMonth(lunarMonth));
+        bool winterNE = _monsoon.All.Any(r => r.Id == "nagasaki_to_ningbo" && r.IsOpenInMonth(lunarMonth));
+        var season = summerSW
+            ? MonsoonSeasonDto.SummerSouthwest
+            : (winterNE ? MonsoonSeasonDto.WinterNortheast : MonsoonSeasonDto.ClosedDetention);
+        string monsoonLabel = season switch
+        {
+            MonsoonSeasonDto.SummerSouthwest => "4-6月西南季风",
+            MonsoonSeasonDto.WinterNortheast => "9-11月东北季风",
+            _ => "封航避风期",
+        };
+
+        bool isCrisis = crisisBanners.Any(c => c.Severity >= 0.6);
+        int quota = policy.AnnualShinpaiQuota;
+        int harborShips = quota >= 100 ? 4 : (quota >= 70 ? 3 : (quota > 30 ? 2 : 1));
+        bool nagasakiLockdown = quota <= 30;
+
+        int defaultKeichoBps = _currencies.Get(KeichoChogin).DefaultSilverPurity.Bps;
+        int defaultQingSilverBps = _currencies.Get(QingWenyin).DefaultSilverPurity.Bps;
+
+        var portStates = new Dictionary<string, PortViewStateDto>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var kvp in PortDisplayNames)
+        {
+            string portId = kvp.Key;
+            string displayName = kvp.Value;
+            bool isNagasaki = string.Equals(portId, "nagasaki", System.StringComparison.OrdinalIgnoreCase);
+
+            int purityBps;
+            string purityLabel;
+            if (isNagasaki)
+            {
+                if (policy.HoeiSilverPurityBpsOverride >= 0)
+                {
+                    purityBps = policy.HoeiSilverPurityBpsOverride;
+                    purityLabel = $"宝永四宝银 {purityBps / 100.0:0.##}%";
+                }
+                else if (policy.GenrokuChoginSilverPurityBpsOverride >= 0)
+                {
+                    purityBps = policy.GenrokuChoginSilverPurityBpsOverride;
+                    purityLabel = $"元禄丁银 {purityBps / 100.0:0.##}%";
+                }
+                else
+                {
+                    purityBps = defaultKeichoBps;
+                    purityLabel = $"庆长丁银 {purityBps / 100.0:0.##}%";
+                }
+            }
+            else
+            {
+                long totalWeight = 0;
+                long weightedPurity = 0;
+                var allowedLocs = PortWarehouseIds[portId];
+                foreach (var lot in lots)
+                {
+                    if (allowedLocs.Contains(lot.LocationId) && lot.SilverPurityBps > 0)
+                    {
+                        totalWeight += lot.WeightMg;
+                        weightedPurity += (long)lot.SilverPurityBps * lot.WeightMg;
+                    }
+                }
+
+                if (totalWeight > 0)
+                {
+                    purityBps = (int)(weightedPurity / totalWeight);
+                    purityLabel = $"白银成色 {purityBps / 100.0:0.##}%";
+                }
+                else
+                {
+                    purityBps = defaultQingSilverBps;
+                    purityLabel = $"库平纹银 {purityBps / 100.0:0.##}%";
+                }
+            }
+
+            portStates[portId] = new PortViewStateDto(
+                portId,
+                displayName,
+                purityBps,
+                purityLabel,
+                harborShips,
+                nagasakiLockdown,
+                ShowShinpaiQuota: isNagasaki);
+        }
+
+        return new WorldPresentationDto(season, monsoonLabel, isCrisis, portStates);
     }
 
     private List<CrisisBannerDto> BuildCrisisBanners()

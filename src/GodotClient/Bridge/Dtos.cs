@@ -188,6 +188,38 @@ public sealed record PolicySnapshotDto(
     long CumulativeMintLossMg);
 
 /// <summary>
+/// Authoritative seasonal monsoon classification derived from data/monsoon/routes.json.
+/// </summary>
+public enum MonsoonSeasonDto
+{
+    SummerSouthwest,
+    WinterNortheast,
+    ClosedDetention,
+}
+
+/// <summary>
+/// Precomputed per-port presentation metrics so View scripts never hardcode
+/// historical purity defaults, quota tiers, or Chinese port labels.
+/// </summary>
+public sealed record PortViewStateDto(
+    string PortId,
+    string DisplayName,
+    int DisplaySilverPurityBps,
+    string DisplaySilverLabel,
+    int ExpectedHarborShipCount,
+    bool IsNagasakiLockdown,
+    bool ShowShinpaiQuota);
+
+/// <summary>
+/// Precomputed world-level presentation metadata derived from CoreSim state.
+/// </summary>
+public sealed record WorldPresentationDto(
+    MonsoonSeasonDto MonsoonSeason,
+    string MonsoonLabel,
+    bool IsCrisisActive,
+    IReadOnlyDictionary<string, PortViewStateDto> Ports);
+
+/// <summary>
 /// The full read-only snapshot pushed to the view after each day tick. It is
 /// cropped by the player house's information-fog permission: remote ports only
 /// expose stale intel-cache entries, never live order-book prices.
@@ -210,4 +242,5 @@ public sealed record WorldSnapshotDto(
     IReadOnlyList<MemorialDto> AvailableMemorials,
     IReadOnlyList<DebtContractDto> DebtContracts,
     bool IsEndgame,
-    PolicySnapshotDto Policy);
+    PolicySnapshotDto Policy,
+    WorldPresentationDto Presentation);
